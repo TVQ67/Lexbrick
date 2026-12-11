@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --background: #EDF6F8;
+  --secondary-background: #FFFFFF;
+  --foreground: #18181B;
+  --main: #7BC8D9;
+  --main-foreground: #18181B;
+  --border: #18181B;
+  --ring: #18181B;
+  --shadow: 2px 2px 0px 0px var(--border);
+
+  --cyan-soft: #D8EFF4;
+  --cyan-mid: #B7E1EA;
+  --cyan-deep: #4A8FA3;
+  --status-ok: #6AB7B0;
+  --status-danger: #DFA69E;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-secondary-background: var(--secondary-background);
+  --color-foreground: var(--foreground);
+  --color-main: var(--main);
+  --color-main-foreground: var(--main-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-cyan-mid: var(--cyan-mid);
+  --color-cyan-deep: var(--cyan-deep);
+  --color-status-ok: var(--status-ok);
+  --color-status-danger: var(--status-danger);
+
+  --shadow-shadow: var(--shadow);
+
+  --spacing-boxShadowX: 2px;
+  --spacing-boxShadowY: 2px;
+  --spacing-reverseBoxShadowX: -2px;
+  --spacing-reverseBoxShadowY: -2px;
+
+  --radius-base: 10px;
+
+  --font-weight-base: 500;
+  --font-weight-heading: 900;
+
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--background);
+    background-image:
+      linear-gradient(to right, rgb(24 24 27 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(24 24 27 / 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-base);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: var(--font-weight-heading);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  ::selection {
+    background-color: var(--main);
+    color: var(--main-foreground);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

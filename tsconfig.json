@@ -1,0 +1,47 @@
+{
+  // tsconfig.json cho phép chú thích; mỗi dòng bên dưới đều có giải thích
+  "compilerOptions": {
+    // chuẩn JavaScript mà mã được biên dịch ra
+    "target": "ES2022",
+    // thư viện kiểu có sẵn: DOM cho trình duyệt, esnext cho tính năng JS mới nhất
+    "lib": ["dom", "dom.iterable", "esnext"],
+    // không cho phép tệp .js lẫn trong dự án TypeScript
+    "allowJs": false,
+    // bỏ qua kiểm tra kiểu bên trong thư viện cài sẵn để chạy nhanh hơn
+    "skipLibCheck": true,
+    // bật chế độ kiểm tra kiểu nghiêm ngặt
+    "strict": true,
+    // chỉ kiểm tra kiểu, không tạo tệp .js (Next.js tự biên dịch)
+    "noEmit": true,
+    // cho phép viết import mặc định như: import clsx from "clsx"
+    "esModuleInterop": true,
+    // dùng hệ thống module của JavaScript hiện đại
+    "module": "esnext",
+    // cách tìm module giống bundler của Next.js
+    "moduleResolution": "bundler",
+    // cho phép import tệp .json
+    "resolveJsonModule": true,
+    // mỗi tệp được biên dịch độc lập (yêu cầu của Next.js)
+    "isolatedModules": true,
+    // cú pháp JSX mới của React, không cần import React
+    "jsx": "react-jsx",
+    // lưu kết quả kiểm tra lần trước để lần sau nhanh hơn
+    "incremental": true,
+    // plugin giúp trình soạn thảo hiểu cấu trúc đặc biệt của Next.js
+    "plugins": [{ "name": "next" }],
+    // đường dẫn tắt: "@/app/lib/data" nghĩa là "./app/lib/data" từ thư mục gốc
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  // các tệp được kiểm tra kiểu
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  // các thư mục bỏ qua
+  "exclude": ["node_modules"]
+}
