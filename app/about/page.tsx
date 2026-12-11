@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Giới thiệu và nguồn dữ li�
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <h1 className="text-3xl sm:text-4xl">Giới thiệu và nguồn dữ liệu</h1>
 
       <Card className="flex flex-col gap-3 p-6">

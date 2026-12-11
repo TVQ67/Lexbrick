@@ -11,7 +11,7 @@ const brickTones = ["bg-cyan-soft", "bg-cyan-mid", "bg-main", "bg-cyan-deep"];
 
 // class chung của hai thẻ nguồn trong chân trang
 const sourceCard =
-  "flex flex-col gap-1 rounded-base border-2 border-main bg-cyan-soft p-4 text-foreground shadow-[2px_2px_0px_0px_var(--main)] hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main";
+  "flex flex-col gap-1 rounded-base border-2 border-main bg-cyan-soft p-4 text-foreground shadow-[2px_2px_0px_0px_var(--main)] hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none focus-visible:bg-main focus-visible:outline-none";
 
 // Footer: chân trang gồm dải gạch cyan, hai thẻ nguồn dữ liệu và dòng bản quyền
 export default function Footer() {

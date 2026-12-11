@@ -9,19 +9,20 @@ export const cn = clsx;
 /* ---------- Button ---------- */
 
 // kiểu màu của nút
-export type ButtonVariant = "default" | "neutral" | "danger";
+export type ButtonVariant = "default" | "neutral" | "danger" | "dark";
 // kiểu kích thước của nút
 export type ButtonSize = "default" | "sm" | "icon";
 
 // class chung của mọi nút: viền dày, bóng đổ, nhích xuống khi rê chuột, viền nổi khi dùng bàn phím
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-base border-2 border-border text-sm font-base shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-base border-2 border-border text-sm font-base shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
 // class màu theo từng kiểu nút
 const buttonVariants: Record<ButtonVariant, string> = {
-  default: "bg-main text-main-foreground", // nút chính màu cyan
-  neutral: "bg-secondary-background text-foreground", // nút phụ nền trắng
-  danger: "bg-status-danger text-foreground", // nút nguy hiểm (xóa)
+  default: "bg-main text-main-foreground focus-visible:bg-cyan-deep", // nút chính màu cyan
+  neutral: "bg-secondary-background text-foreground focus-visible:bg-cyan-mid", // nút phụ nền trắng
+  danger: "bg-status-danger text-foreground focus-visible:brightness-90", // nút nguy hiểm (xóa)
+  dark: "bg-foreground text-secondary-background focus-visible:bg-cyan-deep focus-visible:text-foreground",
 };
 
 // class kích thước theo từng cỡ nút
@@ -96,7 +97,7 @@ export function CardContent({ className, ...props }: ComponentProps<"div">) {
 
 // class chung của ô nhập, ô nhập nhiều dòng và ô chọn
 const fieldClass =
-  "w-full rounded-base border-2 border-border bg-secondary-background px-3 py-2 text-sm font-base text-foreground placeholder:text-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-base border-2 border-border bg-secondary-background px-3 py-2 text-sm font-base text-foreground placeholder:text-foreground/50 focus-visible:bg-cyan-soft focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 // Input: ô nhập một dòng
 export function Input({ className, ...props }: ComponentProps<"input">) {
@@ -116,7 +117,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 /* ---------- Badge ---------- */
 
 // kiểu màu của nhãn nhỏ
-export type BadgeTone = "default" | "soft" | "white" | "ok" | "danger";
+export type BadgeTone = "default" | "soft" | "white" | "ok" | "danger" | "dark";
 
 // class màu theo từng kiểu nhãn
 const badgeTones: Record<BadgeTone, string> = {
@@ -125,6 +126,7 @@ const badgeTones: Record<BadgeTone, string> = {
   white: "bg-secondary-background text-foreground", // trắng
   ok: "bg-status-ok text-foreground", // xanh (thành công)
   danger: "bg-status-danger text-foreground", // đỏ (lỗi)
+  dark: "bg-foreground text-secondary-background",
 };
 
 // Badge: nhãn nhỏ có viền

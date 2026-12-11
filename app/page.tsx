@@ -1,34 +1,24 @@
-// path: ghép đường dẫn tệp từ điển để Next đóng gói tệp vào route này
 import path from "node:path";
-// Suspense: hiện khung chờ trong lúc Từ của ngày đang tải
 import { Suspense } from "react";
-// Link: liên kết chuyển trang
 import Link from "next/link";
-// các hàm lấy dữ liệu từ vựng
+import { SunIcon } from "@heroicons/react/24/outline";
 import { ensureImage, findOrImportWord, getWordDetail, getWordOfTheDay } from "@/app/lib/data";
-// getSessionUser: người dùng hiện tại; vietnamToday: ngày theo giờ Việt Nam
-import { getSessionUser } from "@/app/lib/session";
 import { vietnamToday } from "@/app/lib/utils";
-// khung chờ, ô tìm kiếm và các phần của thẻ từ
-import { WotdSkeleton } from "@/app/ui/skeletons";
+import { BrickIllustration } from "@/app/ui/brick-illustration";
 import { SearchBox } from "@/app/ui/search";
-import { AudioButton, WordThumb } from "@/app/ui/word-view";
-// các thành phần giao diện neobrutalism
+import { WotdSkeleton } from "@/app/ui/skeletons";
+import { AudioButton, TranslationPill, WordThumb } from "@/app/ui/word-view";
 import { Badge, Card, buttonClass } from "@/components/ui/neobrutalism";
 
-// luôn chạy mới mỗi lần vì phụ thuộc đăng nhập và ngày
 export const dynamic = "force-dynamic";
 
-// Khai báo đường dẫn để Next đóng gói dictionary_en_vi.db vào route "/" (Từ của ngày); xem giải thích trong next.config.ts
 const DICTIONARY_FILE = path.join(process.cwd(), "dictionary_en_vi.db");
 
-// WordOfTheDay: thẻ Từ của ngày
-async function WordOfTheDay({ day }: { day: number }) {
-  const headword = await getWordOfTheDay(day); // từ của ngày hôm nay
-  // Từ của ngày luôn là từ chung nên tra với tư cách khách (mã 0)
+async function WordOfTheDay() {
+  const today = vietnamToday();
+  const headword = await getWordOfTheDay(today.day);
   const found = headword ? await findOrImportWord(headword, 0) : null;
 
-  // chưa có từ của ngày
   if (!found) {
     return (
       <Card tone="soft" className="p-6">
@@ -37,81 +27,70 @@ async function WordOfTheDay({ day }: { day: number }) {
     );
   }
 
-  // lấy ảnh và chi tiết cùng lúc
   const [word, detail] = await Promise.all([ensureImage(found), getWordDetail(found.id)]);
-  const firstDefinition = detail.groups[0]?.definitions[0]; // nghĩa đầu tiên
-  const firstPronunciation = detail.pronunciations[0]; // phiên âm đầu tiên
+  const pronunciation = detail.pronunciations[0];
 
   return (
-    <Card tone="soft" className="p-6">
-      <div className="flex flex-col gap-5 sm:flex-row">
-        {/* ảnh minh họa */}
-        <WordThumb src={word.image_url} headword={word.headword} size="lg" />
+    <Card className="grid overflow-hidden md:grid-cols-[14rem_1fr]">
+      <div className="flex flex-col justify-between gap-8 border-b-2 border-border bg-cyan-mid p-6 md:border-b-0 md:border-r-2">
+        <Badge tone="white" className="w-fit gap-1.5">
+          <SunIcon className="size-3.5" />
+          Từ của ngày
+        </Badge>
+        <div>
+          <p className="text-7xl font-heading leading-none">{today.day}</p>
+          <p className="mt-3 font-heading">{today.weekday}</p>
+          <p className="text-sm">
+            Tháng {today.month}, {today.year}
+          </p>
+        </div>
+      </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          {/* từ và nút nghe phát âm */}
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="break-words text-4xl">{word.headword}</h2>
+      <div className="flex flex-col gap-5 p-6 sm:flex-row sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-4">
+          <h2 className="break-words text-4xl sm:text-5xl">{word.headword}</h2>
+          <div className="flex flex-wrap items-center gap-2">
             <AudioButton text={word.headword} />
+            {pronunciation && (
+              <Badge tone="white" className="font-mono">
+                {pronunciation.ipa}
+              </Badge>
+            )}
           </div>
-
-          {/* phiên âm đầu tiên nếu có */}
-          {firstPronunciation && <p className="font-mono text-sm">{firstPronunciation.ipa}</p>}
-
-          {/* các nghĩa ngắn */}
-          {detail.translations.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {detail.translations.map((translation) => (
-                <Badge key={translation} className="text-sm">
-                  {translation}
-                </Badge>
-              ))}
-            </div>
-          )}
-
-          {/* nghĩa đầu tiên */}
-          {firstDefinition && <p className="text-sm">{firstDefinition.definition_vi ?? firstDefinition.definition_en}</p>}
-
-          {/* liên kết sang trang chi tiết */}
+          <TranslationPill translations={detail.translations} />
           <div>
-            <Link href={`/word/${encodeURIComponent(word.headword)}`} className={buttonClass({ variant: "neutral" })}>
-              Xem chi tiết
+            <Link href={`/word/${encodeURIComponent(word.headword)}`} className={buttonClass({ variant: "neutral", size: "sm" })}>
+              Xem chi tiết →
             </Link>
           </div>
         </div>
+        <WordThumb src={word.image_url} headword={word.headword} size="lg" />
       </div>
     </Card>
   );
 }
 
-// HomePage: trang chủ
-export default async function HomePage() {
-  void DICTIONARY_FILE; // chỉ để Next thấy đường dẫn tệp khi đóng gói, không dùng giá trị
-  const today = vietnamToday(); // ngày hôm nay theo giờ Việt Nam
-  const user = await getSessionUser(); // người dùng hiện tại
-  // nhãn ngày dạng "Thứ Hai, 01/12/2026"
-  const dateLabel = `${today.weekday}, ${String(today.day).padStart(2, "0")}/${String(today.month).padStart(2, "0")}/${today.year}`;
+export default function HomePage() {
+  void DICTIONARY_FILE;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-10">
-      <section className="flex flex-col gap-5">
-        {/* lời chào: có tên khi đã đăng nhập */}
-        <h1 className="text-4xl sm:text-5xl">{user ? `Chào ${user.name}, hôm nay tra từ gì?` : "Tra từ nhanh, nhớ từ lâu"}</h1>
-        <p className="max-w-2xl text-lg">Nghĩa tiếng Việt, phiên âm, ví dụ và hình minh họa cho từng từ tiếng Anh.</p>
-        <SearchBox size="lg" autoFocus />
+    <div className="flex flex-col gap-10">
+      <section className="flex items-center justify-between gap-10">
+        <div className="flex min-w-0 flex-col gap-5">
+          <h1 className="text-5xl sm:text-6xl">
+            Tra từ nhanh.
+            <br />
+            <span className="mt-2 inline-block rounded-base border-2 border-border bg-main px-3 shadow-shadow">Nhớ từ lâu.</span>
+          </h1>
+          <p className="max-w-xl text-lg">Từ điển Anh–Việt có phiên âm, ví dụ song ngữ và ảnh minh hoạ cho từng từ.</p>
+          <SearchBox variant="hero" className="w-full max-w-xl" />
+        </div>
+        <BrickIllustration className="hidden size-60 shrink-0 lg:block" />
       </section>
 
-      <section aria-labelledby="wotd-title" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 id="wotd-title" className="text-2xl">
-            Từ của ngày
-          </h2>
-          <Badge tone="white">{dateLabel}</Badge>
-        </div>
-
-        {/* hiện khung chờ trong lúc thẻ Từ của ngày đang tải */}
+      <section aria-label="Từ của ngày">
         <Suspense fallback={<WotdSkeleton />}>
-          <WordOfTheDay day={today.day} />
+          <WordOfTheDay />
         </Suspense>
       </section>
     </div>

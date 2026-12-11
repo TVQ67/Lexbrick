@@ -24,7 +24,7 @@ export default async function SavedPage({
   const page = Math.min(parsePage(params.page), Math.max(totalPages, 1));
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl sm:text-4xl">Từ đã lưu</h1>
         <a href="/saved/export" download className={buttonClass({ variant: "neutral" })}>

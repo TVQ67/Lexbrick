@@ -11,7 +11,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const results = query ? searchByMeaning(query) : [];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <h1 className="text-3xl sm:text-4xl">Kết quả cho “{query}”</h1>
 
       {results.length === 0 ? (

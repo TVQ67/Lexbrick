@@ -13,43 +13,46 @@ export function ThumbSkeleton() {
   return <Skeleton className="size-28 shrink-0 sm:size-36" />;
 }
 
-// WotdSkeleton: giữ chỗ cho thẻ Từ của ngày
+export function PanelSkeleton() {
+  return <Skeleton className="h-full min-h-48 w-full rounded-none border-0" />;
+}
+
 export function WotdSkeleton() {
   return (
-    <Card tone="soft" role="status" aria-label="Đang tải từ của ngày" className="p-6">
-      <div className="flex flex-col gap-5 sm:flex-row">
-        <ThumbSkeleton />
-        <div className="flex flex-1 flex-col gap-3">
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-10 w-2/3" />
-          <Skeleton className="h-5 w-1/3" />
-          <Skeleton className="h-5 w-full" />
-          <Skeleton className="h-5 w-4/5" />
-        </div>
+    <Card role="status" aria-label="Đang tải từ của ngày" className="grid overflow-hidden md:grid-cols-[14rem_1fr]">
+      <div className="flex min-h-40 flex-col justify-between gap-8 border-b-2 border-border bg-cyan-mid p-6 md:border-b-0 md:border-r-2">
+        <Skeleton className="h-6 w-28" />
+        <Skeleton className="h-16 w-20" />
+      </div>
+      <div className="flex flex-col gap-4 p-6">
+        <Skeleton className="h-10 w-1/2" />
+        <Skeleton className="h-8 w-1/3" />
+        <Skeleton className="h-10 w-2/3" />
       </div>
     </Card>
   );
 }
 
-// WordSkeleton: giữ chỗ cho trang chi tiết từ
 export function WordSkeleton() {
   return (
-    <Card role="status" aria-label="Đang tải từ vựng" className="mx-auto max-w-4xl p-6">
-      <div className="flex flex-col gap-5 sm:flex-row">
-        <ThumbSkeleton />
-        <div className="flex flex-1 flex-col gap-3">
-          <Skeleton className="h-10 w-1/2" />
-          <Skeleton className="h-5 w-1/3" />
-          <Skeleton className="h-8 w-2/3" />
+    <div role="status" aria-label="Đang tải từ vựng" className="flex flex-col gap-8">
+      <Card className="grid overflow-hidden md:grid-cols-[1fr_auto]">
+        <div className="flex flex-col gap-4 p-8">
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="h-16 w-1/2" />
+          <Skeleton className="h-8 w-1/3" />
+          <Skeleton className="h-10 w-2/3" />
         </div>
-      </div>
-      <div className="mt-6 flex flex-col gap-3 border-t-2 border-border pt-6">
+        <div className="border-t-2 border-border md:w-72 md:border-l-2 md:border-t-0 lg:w-80">
+          <PanelSkeleton />
+        </div>
+      </Card>
+      <Card className="flex flex-col gap-3 p-6">
         <Skeleton className="h-6 w-24" />
         <Skeleton className="h-5 w-full" />
         <Skeleton className="h-5 w-5/6" />
-        <Skeleton className="h-5 w-2/3" />
-      </div>
-    </Card>
+      </Card>
+    </div>
   );
 }
 

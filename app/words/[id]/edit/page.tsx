@@ -18,7 +18,7 @@ export default async function EditWordPage({ params }: { params: Promise<{ id: s
   const { word, form } = found;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         breadcrumbs={[
           { label: "Hồ sơ", href: "/profile" },

@@ -9,7 +9,7 @@ import type { Word } from "@/app/lib/definitions";
 import { getSessionUser } from "@/app/lib/session";
 import { cleanKeyword } from "@/app/lib/utils";
 // khung chờ ảnh
-import { ThumbSkeleton } from "@/app/ui/skeletons";
+import { PanelSkeleton } from "@/app/ui/skeletons";
 // các phần giao diện của trang từ
 import { WordCard, WordNotFound, WordThumb } from "@/app/ui/word-view";
 
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Pick<WordPageProps, "params">
 // WordImage: lấy ảnh từ Wikipedia (có thể chậm) nên tách riêng để bọc Suspense
 async function WordImage({ word }: { word: Word }) {
   const { image_url, headword } = await ensureImage(word);
-  return <WordThumb src={image_url} headword={headword} size="lg" />;
+  return <WordThumb src={image_url} headword={headword} size="panel" />;
 }
 
 // WordPage: trang chi tiết của một từ
@@ -90,7 +90,7 @@ export default async function WordPage({ params, searchParams }: WordPageProps) 
       canEdit={Boolean(user) && (word.created_by === user?.id || (word.created_by === null && user?.role === "admin"))}
       thumb={
         // ảnh tải xong sau, trong lúc chờ hiện khung xám
-        <Suspense fallback={<ThumbSkeleton />}>
+        <Suspense fallback={<PanelSkeleton />}>
           <WordImage word={word} />
         </Suspense>
       }

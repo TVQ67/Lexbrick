@@ -36,7 +36,7 @@ export default async function ProfilePage() {
   const [stats, myWords, myReports] = await Promise.all([getProfileStats(user.id), listMyWords(user.id), listMyReports(user.id)]);
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <h1 className="text-3xl sm:text-4xl">Hồ sơ của tôi</h1>
 
       <Card tone="soft" className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">

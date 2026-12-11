@@ -260,6 +260,3 @@ npm run build && npm run start
 11. **Làm sao thêm một cột vào bảng?** Sửa lược đồ trong `app/seed/route.ts` (và chạy `ALTER TABLE` trên Neon), thêm cột vào kiểu trong
     `definitions.ts`, vào câu SQL trong `data.ts`, rồi hiển thị ở trang.
 
-#   L e x b r i c k 
- 
- 

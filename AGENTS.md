@@ -18,7 +18,7 @@ Mục tiêu: mã nguồn tối giản, dễ bảo vệ trước hội đồng, b
 ## Cấu trúc cố định (không thêm tệp ngoài danh sách)
 
 - `app/lib/`: `db.ts`, `definitions.ts`, `utils.ts`, `session.ts`, `data.ts`, `actions.ts`. Gốc dự án: `auth.ts` (Better Auth), `proxy.ts`.
-- `app/ui/`: `fonts.ts`, `skeletons.tsx`, `brand-logo.tsx`, `nav-links.tsx`, `sidenav.tsx`, `topbar.tsx`, `footer.tsx`, `search.tsx`,
+- `app/ui/`: `fonts.ts`, `skeletons.tsx`, `brand-logo.tsx`, `nav-links.tsx`, `sidenav.tsx`, `mobile-nav.tsx`, `brick-illustration.tsx`, `footer.tsx`, `search.tsx`,
   `word-view.tsx`, `login-form.tsx`, `register-form.tsx`, `forgot-password-form.tsx`, `reset-password-form.tsx`, `word-form.tsx`,
   `table-search.tsx`, `pagination.tsx`, `breadcrumbs.tsx`, `saved-list.tsx`, `history-table.tsx`, `users-table.tsx`, `reports-table.tsx`,
   `report-status.tsx`, `admin-dashboard.tsx`. `app/lib/` có thêm `email.ts`.
@@ -50,21 +50,3 @@ Mục tiêu: mã nguồn tối giản, dễ bảo vệ trước hội đồng, b
 
 - Kiểm tra dữ liệu bằng `zod`; Server Action trả `State` (`errors` theo ô / `message` / `success` / `values`) và dùng với `useActionState`.
 - Xuất tệp hoàn chỉnh, chạy được; không để chú thích `// ...` thay cho mã.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
