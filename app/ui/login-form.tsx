@@ -18,7 +18,7 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
   const [state, formAction, pending] = useActionState<State, FormData>(authenticate, {});
 
   return (
-    <Card className="mx-auto mt-4 w-full max-w-md p-6 sm:mt-10">
+    <Card className="mx-auto my-auto w-full max-w-md p-6">
       <h1 className="text-3xl">Đăng nhập</h1>
       <p className="mt-2 text-sm text-foreground/70">Đăng nhập để lưu từ, xem lịch sử và thêm từ của riêng bạn.</p>
 

@@ -2,7 +2,7 @@
 
 import { useActionState, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { FlagIcon, HomeIcon, MagnifyingGlassIcon, PencilSquareIcon, PlusIcon, SpeakerWaveIcon } from "@heroicons/react/24/outline";
+import { FlagIcon, HomeIcon, MagnifyingGlassIcon, PencilSquareIcon, PlusIcon, SpeakerWaveIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { BookmarkIcon as BookmarkOutline } from "@heroicons/react/24/outline";
 import { BookmarkIcon as BookmarkSolid } from "@heroicons/react/24/solid";
 import clsx from "clsx";
@@ -13,16 +13,34 @@ import { Badge, Button, Card, Field, Notice, Select, Textarea, buttonClass } fro
 
 const searchHref = (headword: string) => `/word/${encodeURIComponent(headword)}?from=search`;
 
-export function WordThumb({ src, headword, size = "lg" }: { src: string | null; headword: string; size?: "sm" | "lg" | "panel" }) {
+export function WordThumb({
+  src,
+  headword,
+  size = "lg",
+}: {
+  src: string | null;
+  headword: string;
+  size?: "sm" | "lg" | "square" | "panel";
+}) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const panel = size === "panel";
   const box = panel
-    ? "h-full min-h-48 w-full"
-    : clsx("shrink-0 overflow-hidden rounded-base border-2 border-border shadow-shadow", size === "lg" ? "size-28 sm:size-36" : "size-16");
+    ? "h-full min-h-56 w-full"
+    : clsx(
+        "shrink-0 overflow-hidden rounded-base border-2 border-border shadow-shadow",
+        size === "square" ? "aspect-square w-full max-w-44 sm:max-w-none" : size === "lg" ? "size-28 sm:size-36" : "size-14",
+      );
 
   if (!src || failedSrc === src) {
     return (
-      <div aria-hidden="true" className={clsx(box, "flex items-center justify-center bg-main font-heading", panel ? "text-9xl" : size === "lg" ? "text-5xl" : "text-2xl")}>
+      <div
+        aria-hidden="true"
+        className={clsx(
+          box,
+          "flex items-center justify-center bg-main font-heading",
+          panel ? "text-9xl" : size === "square" || size === "lg" ? "text-5xl" : "text-2xl",
+        )}
+      >
         {headword.charAt(0).toUpperCase()}
       </div>
     );
@@ -76,7 +94,17 @@ export function TranslationPill({ translations }: { translations: string[] }) {
   );
 }
 
-export function SaveButton({ wordId, saved }: { wordId: number; saved: boolean }) {
+export function SaveButton({
+  wordId,
+  saved,
+  compact = false,
+  headword,
+}: {
+  wordId: number;
+  saved: boolean;
+  compact?: boolean;
+  headword?: string;
+}) {
   const [optimisticSaved, setOptimisticSaved] = useOptimistic(saved);
   const [pending, startTransition] = useTransition();
 
@@ -89,6 +117,22 @@ export function SaveButton({ wordId, saved }: { wordId: number; saved: boolean }
       if (result?.message) toast.error(result.message);
       else if (result?.success) toast.success(result.success);
     });
+  }
+
+  if (compact) {
+    return (
+      <Button
+        type="button"
+        variant="danger"
+        size="icon"
+        disabled={pending}
+        aria-label={headword ? `Bỏ lưu từ ${headword}` : "Bỏ lưu từ"}
+        title="Bỏ lưu"
+        onClick={toggle}
+      >
+        <TrashIcon />
+      </Button>
+    );
   }
 
   return (
@@ -114,9 +158,9 @@ function Sense({ def, number }: { def: Definition; number: number }) {
         )}
         {def.definition_en && <p className="text-sm text-foreground/70">{def.definition_en}</p>}
         {def.examples.map((example, i) => (
-          <div key={i} className="border-l-4 border-cyan-deep pl-3 text-sm">
-            {example.sentence_en && <p className="italic">{example.sentence_en}</p>}
-            {example.sentence_vi && <p className="text-foreground/70">{example.sentence_vi}</p>}
+          <div key={i} className="mt-1 border-t-2 border-dashed border-border/35 pt-2.5 text-sm first:mt-1">
+            {example.sentence_en && <p className="font-heading">{example.sentence_en}</p>}
+            {example.sentence_vi && <p className="mt-1 border-l-4 border-main pl-2.5 text-foreground/85">{example.sentence_vi}</p>}
           </div>
         ))}
       </div>

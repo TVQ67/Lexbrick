@@ -9,7 +9,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   const [state, formAction, pending] = useActionState<State, FormData>(resetPassword.bind(null, token), {});
 
   return (
-    <Card className="mx-auto mt-4 w-full max-w-md p-6 sm:mt-10">
+    <Card className="mx-auto my-auto w-full max-w-md p-6">
       <h1 className="text-3xl">Đặt lại mật khẩu</h1>
 
       <form action={formAction} className="mt-6 flex flex-col gap-5">

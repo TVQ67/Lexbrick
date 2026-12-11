@@ -10,9 +10,6 @@ import { ConfirmAction } from "@/components/ui/confirm-action";
 import {
   Badge,
   Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Table,
   TableBody,
   TableCell,
@@ -39,38 +36,56 @@ export default async function ProfilePage() {
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl sm:text-4xl">Hồ sơ của tôi</h1>
 
-      <Card tone="soft" className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
-        <span
-          aria-hidden="true"
-          className="flex size-20 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-4xl font-heading shadow-shadow"
-        >
-          {user.name.charAt(0).toUpperCase()}
-        </span>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          <Card className="flex flex-col gap-3 p-6">
+            <div className="flex items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="flex size-14 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-2xl font-heading shadow-shadow"
+              >
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <h2 className="break-all text-2xl">{user.name}</h2>
+                <Badge tone={user.role === "admin" ? "default" : "soft"} className="mt-1">
+                  {user.role === "admin" ? "Quản trị viên" : "Thành viên"}
+                </Badge>
+              </div>
+            </div>
+            <div className="flex flex-col gap-1 border-t-2 border-border pt-3 text-sm">
+              <p className="break-all">
+                <strong>Email:</strong> {user.email}
+              </p>
+              <p className="text-foreground/80">
+                <strong>Tham gia:</strong> {dateFormat.format(user.createdAt)}
+              </p>
+            </div>
+          </Card>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="break-all text-2xl">{user.name}</h2>
-            <Badge tone="white">{user.role === "admin" ? "Quản trị viên" : "Thành viên"}</Badge>
+          <div className="grid grid-cols-2 gap-4">
+            <Link href="/saved" className="block">
+              <Card tone="main" className="h-full p-4 hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
+                <p className="text-4xl font-heading leading-none">{stats.saved}</p>
+                <p className="mt-1.5 text-sm font-heading">từ đã lưu</p>
+              </Card>
+            </Link>
+            <Link href="/history" className="block">
+              <Card className="h-full p-4 hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
+                <p className="text-4xl font-heading leading-none">{stats.searches}</p>
+                <p className="mt-1.5 text-sm font-heading">lượt tra cứu</p>
+              </Card>
+            </Link>
           </div>
-          <p className="break-all text-sm">{user.email}</p>
-          <p className="text-sm text-foreground/70">Tham gia ngày {dateFormat.format(user.createdAt)}</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Link href="/saved" className="block">
-            <Card className="p-3 text-center hover:bg-cyan-mid">
-              <p className="text-2xl font-heading">{stats.saved}</p>
-              <p className="text-xs">Từ đã lưu</p>
-            </Card>
-          </Link>
-          <Link href="/history" className="block">
-            <Card className="p-3 text-center hover:bg-cyan-mid">
-              <p className="text-2xl font-heading">{stats.searches}</p>
-              <p className="text-xs">Lượt tra cứu</p>
-            </Card>
-          </Link>
+        <div className="lg:col-span-7">
+          <Card className="h-full p-6">
+            <h2 className="mb-4 text-xl">Đổi mật khẩu</h2>
+            <PasswordForm />
+          </Card>
         </div>
-      </Card>
+      </div>
 
       <section aria-labelledby="my-words" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -175,15 +190,6 @@ export default async function ProfilePage() {
           </Table>
         )}
       </section>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Đổi mật khẩu</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <PasswordForm />
-        </CardContent>
-      </Card>
     </div>
   );
 }

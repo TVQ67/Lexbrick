@@ -18,7 +18,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <Card tone="soft" className="mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center">
+    <Card tone="soft" className="mx-auto my-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center">
       {/* biểu tượng cảnh báo trong ô đỏ */}
       <span className="flex size-16 items-center justify-center rounded-base border-2 border-border bg-status-danger shadow-shadow">
         <ExclamationTriangleIcon className="size-8" aria-hidden="true" />

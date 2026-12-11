@@ -8,7 +8,7 @@ import { Card, buttonClass } from "@/components/ui/neobrutalism";
 // NotFound: Next hiện trang này khi địa chỉ không tồn tại hoặc khi gọi notFound()
 export default function NotFound() {
   return (
-    <Card tone="soft" className="mx-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center">
+    <Card tone="soft" className="mx-auto my-auto flex max-w-xl flex-col items-center gap-4 p-8 text-center">
       {/* biểu tượng dấu hỏi trong ô cyan */}
       <span className="flex size-16 items-center justify-center rounded-base border-2 border-border bg-main shadow-shadow">
         <QuestionMarkCircleIcon className="size-8" aria-hidden="true" />

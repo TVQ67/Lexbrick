@@ -20,24 +20,36 @@ export default async function SavedList({ uid, query, page }: { uid: number; que
   }
 
   return (
-    <ul className="flex flex-col gap-3">
-      {words.map((word) => (
-        <li key={word.id}>
-          <Card className="flex flex-wrap items-center gap-4 p-4">
-            <WordThumb src={word.image_url} headword={word.headword} size="sm" />
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/word/${encodeURIComponent(word.headword)}`} className="break-words text-xl font-heading hover:underline">
+    <ul className="grid gap-4 md:grid-cols-2">
+      {words.map((word) => {
+        const sourceBadge =
+          word.created_by === null ? (
+            <Badge tone="white">Từ điển</Badge>
+          ) : word.created_by === uid ? (
+            <Badge tone="ok">Của tôi</Badge>
+          ) : (
+            <Badge>Quản trị viên</Badge>
+          );
+
+        return (
+          <li key={word.id}>
+            <Card className="flex h-full items-center gap-3.5 p-3.5">
+              <WordThumb src={word.image_url} headword={word.headword} size="sm" />
+              <div className="min-w-0 flex-1">
+                <Link href={`/word/${encodeURIComponent(word.headword)}`} className="block truncate text-lg font-heading hover:underline">
                   {word.headword}
                 </Link>
-                {word.pos_vi && <Badge tone="soft">{word.pos_vi}</Badge>}
+                <p className="truncate text-sm text-foreground/75">{word.translation || "Chưa có bản dịch"}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  {sourceBadge}
+                  {word.pos_vi && <Badge tone="soft">{word.pos_vi}</Badge>}
+                </div>
               </div>
-              {word.translation && <p className="text-sm text-foreground/80">{word.translation}</p>}
-            </div>
-            <SaveButton wordId={word.id} saved />
-          </Card>
-        </li>
-      ))}
+              <SaveButton wordId={word.id} saved compact headword={word.headword} />
+            </Card>
+          </li>
+        );
+      })}
     </ul>
   );
 }

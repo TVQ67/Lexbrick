@@ -22,8 +22,8 @@ export default function MobileNav({ children }: { children: ReactNode }) {
   }, [open]);
 
   return (
-    <div className="md:hidden">
-      <div className="sticky top-0 z-40 flex items-center gap-3 border-b-2 border-border bg-secondary-background px-4 py-3">
+    <div className="lg:hidden">
+      <div className="sticky top-0 z-40 flex h-[3.75rem] items-center gap-3 border-b-2 border-border bg-secondary-background px-4">
         <Button type="button" variant="default" size="icon" aria-label="Mở menu" aria-expanded={open} onClick={() => setOpenAt(here)}>
           <Bars3Icon />
         </Button>
@@ -39,17 +39,20 @@ export default function MobileNav({ children }: { children: ReactNode }) {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col border-r-2 border-border bg-secondary-background"
+            className="absolute inset-y-0 left-0 flex w-[290px] max-w-[85%] flex-col border-r-2 border-border bg-secondary-background"
             onClick={(event) => {
               if ((event.target as HTMLElement).closest("a")) setOpenAt(null);
             }}
           >
-            <div className="flex justify-end px-4 pt-4">
-              <Button type="button" variant="neutral" size="icon" aria-label="Đóng menu" onClick={() => setOpenAt(null)}>
+            <div className="flex items-center justify-between border-b-2 border-border px-4 py-3">
+              <Link href="/" aria-label="Lexbrick - Trang chủ">
+                <BrandLogo />
+              </Link>
+              <Button type="button" variant="default" size="icon" aria-label="Đóng menu" onClick={() => setOpenAt(null)}>
                 <XMarkIcon />
               </Button>
             </div>
-            <div className="min-h-0 flex-1">{children}</div>
+            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
           </div>
         </div>
       )}

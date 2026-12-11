@@ -10,7 +10,7 @@ export default function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState<State, FormData>(requestReset, {});
 
   return (
-    <Card className="mx-auto mt-4 w-full max-w-md p-6 sm:mt-10">
+    <Card className="mx-auto my-auto w-full max-w-md p-6">
       <h1 className="text-3xl">Quên mật khẩu</h1>
       <p className="mt-2 text-sm text-foreground/70">Nhập email của tài khoản, chúng tôi sẽ gửi liên kết để đặt lại mật khẩu.</p>
 

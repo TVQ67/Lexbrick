@@ -21,7 +21,7 @@ export default function RegisterForm() {
   const [state, formAction, pending] = useActionState<State, FormData>(register, {});
 
   return (
-    <Card className="mx-auto mt-4 w-full max-w-md p-6 sm:mt-10">
+    <Card className="mx-auto my-auto w-full max-w-md p-6">
       <h1 className="text-3xl">Tạo tài khoản</h1>
       <p className="mt-2 text-sm text-foreground/70">Miễn phí và chỉ mất vài giây.</p>
 

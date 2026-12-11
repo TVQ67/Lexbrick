@@ -10,6 +10,7 @@ import Footer from "@/app/ui/footer";
 import SideNav from "@/app/ui/sidenav";
 // Toaster: nơi hiện thông báo nổi
 import { Toaster } from "@/components/ui/confirm-action";
+import { buttonClass } from "@/components/ui/neobrutalism";
 
 // thông tin mặc định của mọi trang
 export const metadata: Metadata = {
@@ -27,10 +28,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // lang="vi" báo đây là trang tiếng Việt; hai biến phông chữ gắn vào thẻ html
     <html lang="vi" className={`${spaceGrotesk.variable} ${spaceMono.variable}`}>
       <body>
-        <div className="flex min-h-dvh flex-col md:flex-row">
+        <a
+          href="#main-content"
+          className={buttonClass({ className: "fixed left-3 top-3 z-50 -translate-y-[300%] focus:translate-y-0" })}
+        >
+          Bỏ qua tới nội dung
+        </a>
+        <div className="flex min-h-dvh flex-col lg:flex-row">
           <SideNav />
           <div className="flex min-w-0 flex-1 flex-col">
-            <main className="min-h-dvh p-4 sm:p-6 lg:p-10">{children}</main>
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="mx-auto flex min-h-[calc(100dvh-3.75rem)] w-full max-w-[1200px] flex-1 flex-col px-4 py-8 sm:px-6 lg:min-h-dvh lg:px-12"
+            >
+              {children}
+            </main>
             <Footer />
           </div>
         </div>

@@ -41,7 +41,7 @@
   --radius-base: 10px;
 
   --font-weight-base: 500;
-  --font-weight-heading: 900;
+  --font-weight-heading: 700;
 
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, monospace;
@@ -106,5 +106,41 @@
       animation: none !important;
       transition: none !important;
     }
+  }
+}
+
+html::-webkit-scrollbar,
+.nb-scroll::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+html::-webkit-scrollbar-track,
+.nb-scroll::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+html::-webkit-scrollbar-track:vertical,
+.nb-scroll::-webkit-scrollbar-track:vertical {
+  border-left: 2px solid var(--border);
+}
+
+html::-webkit-scrollbar-track:horizontal,
+.nb-scroll::-webkit-scrollbar-track:horizontal {
+  border-top: 2px solid var(--border);
+}
+
+html::-webkit-scrollbar-thumb,
+.nb-scroll::-webkit-scrollbar-thumb {
+  background: var(--main);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-base);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  .nb-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) var(--background);
   }
 }

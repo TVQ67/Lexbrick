@@ -15,7 +15,7 @@ export type ButtonSize = "default" | "sm" | "icon";
 
 // class chung của mọi nút: viền dày, bóng đổ, nhích xuống khi rê chuột, viền nổi khi dùng bàn phím
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-base border-2 border-border text-sm font-base shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-base border-2 border-border text-sm font-heading shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
 // class màu theo từng kiểu nút
 const buttonVariants: Record<ButtonVariant, string> = {
@@ -59,7 +59,7 @@ export function Button({
 /* ---------- Card ---------- */
 
 // kiểu màu nền của thẻ
-export type CardTone = "white" | "soft" | "mid" | "main";
+export type CardTone = "white" | "soft" | "mid" | "main" | "dark";
 
 // class nền theo từng kiểu
 const cardTones: Record<CardTone, string> = {
@@ -67,6 +67,7 @@ const cardTones: Record<CardTone, string> = {
   soft: "bg-cyan-soft", // cyan nhạt
   mid: "bg-cyan-mid", // cyan vừa
   main: "bg-main", // cyan đậm
+  dark: "bg-foreground text-secondary-background", // nền tối tương phản cao
 };
 
 // Card: khung có viền dày và bóng đổ

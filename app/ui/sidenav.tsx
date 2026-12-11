@@ -6,45 +6,38 @@ import { BrandLogo } from "@/app/ui/brand-logo";
 import MobileNav from "@/app/ui/mobile-nav";
 import NavLinks from "@/app/ui/nav-links";
 import { SearchBox } from "@/app/ui/search";
-import { Badge, Button, Card, buttonClass } from "@/components/ui/neobrutalism";
+import { Badge, Button, buttonClass } from "@/components/ui/neobrutalism";
 
 export default async function SideNav() {
   const user = await getSessionUser();
 
-  const content = (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto p-4">
-      <Link href="/" aria-label="Lexbrick - Trang chủ" className="w-fit">
-        <BrandLogo />
-      </Link>
+  const body = (
+    <>
+      <div className="px-4 pt-3">
+        <SearchBox variant="sidebar" />
+      </div>
 
-      <SearchBox variant="sidebar" />
+      <div className="nb-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <NavLinks isAdmin={user?.role === "admin"} />
+      </div>
 
-      <NavLinks isAdmin={user?.role === "admin"} />
-
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="border-t-2 border-border bg-background p-4">
         {user ? (
-          <Card tone="soft" className="flex flex-col gap-3 p-3">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-lg font-heading"
-              >
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-heading">{user.name}</p>
-                <Badge tone="white">{user.role === "admin" ? "Quản trị viên" : "Thành viên"}</Badge>
-              </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-heading">{user.name}</p>
+              <Badge tone={user.role === "admin" ? "default" : "white"} className="mt-1">
+                {user.role === "admin" ? "Quản trị viên" : "Thành viên"}
+              </Badge>
             </div>
             <form action={logout}>
-              <Button type="submit" variant="neutral" size="sm" className="w-full">
+              <Button type="submit" variant="neutral" size="icon" aria-label="Đăng xuất" title="Đăng xuất">
                 <ArrowRightStartOnRectangleIcon />
-                Đăng xuất
               </Button>
             </form>
-          </Card>
+          </div>
         ) : (
-          <>
+          <div className="flex flex-col gap-2">
             <Link href="/login" className={buttonClass({ className: "w-full" })}>
               <ArrowRightEndOnRectangleIcon />
               Đăng nhập
@@ -53,16 +46,23 @@ export default async function SideNav() {
               <UserPlusIcon />
               Đăng ký
             </Link>
-          </>
+          </div>
         )}
       </div>
-    </div>
+    </>
   );
 
   return (
     <>
-      <MobileNav>{content}</MobileNav>
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r-2 border-border bg-secondary-background md:block">{content}</aside>
+      <MobileNav>{body}</MobileNav>
+      <aside className="sticky top-0 hidden h-dvh w-[290px] shrink-0 border-r-2 border-border bg-secondary-background lg:flex lg:flex-col">
+        <div className="border-b-2 border-border px-4 py-3">
+          <Link href="/" aria-label="Lexbrick - Trang chủ" className="inline-block w-fit">
+            <BrandLogo />
+          </Link>
+        </div>
+        {body}
+      </aside>
     </>
   );
 }
