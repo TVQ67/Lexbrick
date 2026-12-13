@@ -1,14 +1,17 @@
 import Link from "next/link";
-import { Card, buttonClass } from "@/components/ui/neobrutalism";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function NotFound() {
   return (
-    <Card tone="soft" className="mx-auto flex max-w-xl flex-col items-start gap-4 p-6">
-      <h1 className="text-3xl">Không tìm thấy từ</h1>
-      <p>Từ này không tồn tại hoặc không phải từ do bạn thêm.</p>
-      <Link href="/profile" className={buttonClass()}>
-        Về hồ sơ
-      </Link>
+    <Card className="mx-auto max-w-xl">
+      <CardContent className="flex flex-col items-start gap-4">
+        <h1 className="text-3xl">Không tìm thấy từ</h1>
+        <p>Từ này không tồn tại hoặc không phải từ do bạn thêm.</p>
+        <Link href="/profile" className={buttonVariants()}>
+          Về hồ sơ
+        </Link>
+      </CardContent>
     </Card>
   );
 }

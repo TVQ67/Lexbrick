@@ -1,17 +1,26 @@
 // Suspense: hiện khung chờ trong lúc ảnh đang tải; Metadata: kiểu thông tin trang
 import { Suspense } from "react";
 import type { Metadata } from "next";
-// các hàm lấy và ghi dữ liệu từ vựng
-import { ensureImage, findOrImportWord, getWordDetail, isSaved, logSearch, similarWords, suggestWords } from "@/app/lib/data";
-// kiểu Word
-import type { Word } from "@/app/lib/definitions";
-// getSessionUser: người dùng hiện tại; cleanKeyword: làm sạch từ khóa
-import { getSessionUser } from "@/app/lib/session";
-import { cleanKeyword } from "@/app/lib/utils";
 // khung chờ ảnh
-import { PanelSkeleton } from "@/app/ui/skeletons";
+import { PanelSkeleton } from "@/components/skeletons/panel-skeleton";
 // các phần giao diện của trang từ
-import { WordCard, WordNotFound, WordThumb } from "@/app/ui/word-view";
+import { WordCard } from "@/components/words/word-card";
+import { WordNotFound } from "@/components/words/word-not-found";
+import { WordThumb } from "@/components/words/word-thumb";
+// các hàm lấy và ghi dữ liệu từ vựng
+import { similarWords } from "@/lib/data/dictionary-search";
+import { logSearch } from "@/lib/data/history";
+import { isSaved } from "@/lib/data/saved";
+import { getWordDetail } from "@/lib/data/word-detail";
+import { ensureImage } from "@/lib/data/word-image";
+import { findOrImportWord } from "@/lib/data/word-import";
+import { suggestWords } from "@/lib/data/words";
+// kiểu Word
+import type { Word } from "@/lib/definitions";
+// cleanKeyword: làm sạch từ khóa
+import { cleanKeyword } from "@/lib/keyword";
+// getSessionUser: người dùng hiện tại
+import { getSessionUser } from "@/lib/session";
 
 // luôn chạy mới mỗi lần vì phụ thuộc đăng nhập và ghi lịch sử
 export const dynamic = "force-dynamic";

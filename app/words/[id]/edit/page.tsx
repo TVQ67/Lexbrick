@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { updateWord } from "@/app/lib/actions";
-import { getWordForEdit, listPos } from "@/app/lib/data";
-import { requireUser } from "@/app/lib/session";
-import Breadcrumbs from "@/app/ui/breadcrumbs";
-import { WordForm } from "@/app/ui/word-form";
-import { Card } from "@/components/ui/neobrutalism";
+import { Card, CardContent } from "@/components/ui/card";
+import { WordForm } from "@/components/words/word-form";
+import { updateWord } from "@/lib/actions/words";
+import { getWordForEdit } from "@/lib/data/word-detail";
+import { listPos } from "@/lib/data/words";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Chỉnh sửa từ" };
 
@@ -19,14 +19,17 @@ export default async function EditWordPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs
-        breadcrumbs={[
-          { label: "Hồ sơ", href: "/profile" },
-          { label: `Chỉnh sửa “${word.headword}”`, href: `/words/${word.id}/edit`, active: true },
-        ]}
-      />
-      <Card className="p-6">
-        <WordForm action={updateWord.bind(null, word.id)} posList={posList} initial={form} lockHeadword={word.created_by === null} submitLabel="Cập nhật từ" />
+      <h1 className="text-3xl break-words sm:text-4xl">Chỉnh sửa “{word.headword}”</h1>
+      <Card>
+        <CardContent>
+          <WordForm
+            action={updateWord.bind(null, word.id)}
+            posList={posList}
+            initial={form}
+            lockHeadword={word.created_by === null}
+            submitLabel="Cập nhật từ"
+          />
+        </CardContent>
       </Card>
     </div>
   );

@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { TrashIcon } from "@heroicons/react/24/outline";
-import { clearHistoryAction } from "@/app/lib/actions";
-import { getHistoryPages } from "@/app/lib/data";
-import { requireUser } from "@/app/lib/session";
-import { parsePage, parseQuery } from "@/app/lib/utils";
-import HistoryTable from "@/app/ui/history-table";
-import { Pagination } from "@/app/ui/pagination";
-import { TableSkeleton } from "@/app/ui/skeletons";
-import { TableSearch } from "@/app/ui/table-search";
-import { ConfirmAction } from "@/components/ui/confirm-action";
+import { Trash2 } from "lucide-react";
+import { HistoryTable } from "@/components/history/history-table";
+import { ConfirmAction } from "@/components/shared/confirm-action";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { TableSearch } from "@/components/shared/table-search";
+import { TableSkeleton } from "@/components/skeletons/table-skeleton";
+import { clearHistoryAction } from "@/lib/actions/history";
+import { getHistoryPages } from "@/lib/data/history";
+import { parsePage } from "@/lib/pagination";
+import { requireUser } from "@/lib/session";
+import { parseQuery } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Lịch sử tra cứu" };
 
@@ -35,7 +36,7 @@ export default async function HistoryPage({
           confirmLabel="Xóa lịch sử"
           size="default"
         >
-          <TrashIcon />
+          <Trash2 />
           Xóa lịch sử
         </ConfirmAction>
       </div>
@@ -46,7 +47,7 @@ export default async function HistoryPage({
         <HistoryTable uid={user.id} query={query} page={page} />
       </Suspense>
 
-      <Pagination page={page} totalPages={totalPages} />
+      <ListPagination page={page} totalPages={totalPages} />
     </div>
   );
 }

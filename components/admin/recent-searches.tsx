@@ -1,0 +1,35 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import type { DashboardStats } from "@/lib/definitions";
+import { formatDateTime } from "@/lib/format";
+
+// RecentSearches: các lượt tra cứu gần nhất của mọi người dùng
+export function RecentSearches({ rows }: { rows: DashboardStats["recent"] }) {
+  return (
+    <Card className="h-full">
+      <CardContent className="flex h-full flex-col gap-4">
+        <h2 className="text-xl">Hoạt động gần đây</h2>
+        {rows.length === 0 ? (
+          <p className="text-sm text-foreground/70">Chưa có lượt tra cứu nào.</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {rows.map((row, index) => (
+              <li
+                key={index}
+                className="flex items-center justify-between gap-2 border-b-2 border-border/20 pb-2.5 last:border-b-0 last:pb-0"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-heading">{row.keyword}</p>
+                  <p className="text-xs text-foreground/70">
+                    {row.name ?? "Khách"} · {formatDateTime.format(row.searched_at)}
+                  </p>
+                </div>
+                {row.found ? <Badge className="shrink-0 bg-main">Có</Badge> : <Badge className="shrink-0">Không thấy</Badge>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

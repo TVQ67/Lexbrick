@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ArrowDownTrayIcon } from "@heroicons/react/24/outline";
-import { getSavedPages } from "@/app/lib/data";
-import { requireUser } from "@/app/lib/session";
-import { parsePage, parseQuery } from "@/app/lib/utils";
-import { Pagination } from "@/app/ui/pagination";
-import SavedList from "@/app/ui/saved-list";
-import { ListSkeleton } from "@/app/ui/skeletons";
-import { TableSearch } from "@/app/ui/table-search";
-import { buttonClass } from "@/components/ui/neobrutalism";
+import { Download } from "lucide-react";
+import { SavedList } from "@/components/saved/saved-list";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { TableSearch } from "@/components/shared/table-search";
+import { ListSkeleton } from "@/components/skeletons/list-skeleton";
+import { buttonVariants } from "@/components/ui/button";
+import { getSavedPages } from "@/lib/data/saved";
+import { parsePage } from "@/lib/pagination";
+import { requireUser } from "@/lib/session";
+import { parseQuery } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Từ đã lưu" };
 
@@ -27,8 +28,8 @@ export default async function SavedPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl sm:text-4xl">Từ đã lưu</h1>
-        <a href="/saved/export" download className={buttonClass({ variant: "neutral" })}>
-          <ArrowDownTrayIcon />
+        <a href="/saved/export" download className={buttonVariants({ variant: "neutral" })}>
+          <Download />
           Xuất CSV
         </a>
       </div>
@@ -39,7 +40,7 @@ export default async function SavedPage({
         <SavedList uid={user.id} query={query} page={page} />
       </Suspense>
 
-      <Pagination page={page} totalPages={totalPages} />
+      <ListPagination page={page} totalPages={totalPages} />
     </div>
   );
 }

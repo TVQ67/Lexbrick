@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getUserPages } from "@/app/lib/data";
-import { requireAdmin } from "@/app/lib/session";
-import { parsePage, parseQuery } from "@/app/lib/utils";
-import { Pagination } from "@/app/ui/pagination";
-import { TableSkeleton } from "@/app/ui/skeletons";
-import { TableSearch } from "@/app/ui/table-search";
-import UsersTable from "@/app/ui/users-table";
+import { UsersTable } from "@/components/admin/users-table";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { TableSearch } from "@/components/shared/table-search";
+import { TableSkeleton } from "@/components/skeletons/table-skeleton";
+import { getUserPages } from "@/lib/data/users";
+import { parsePage } from "@/lib/pagination";
+import { requireAdmin } from "@/lib/session";
+import { parseQuery } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Quản lý người dùng" };
 
@@ -28,7 +29,7 @@ export default async function AdminUsersPage({
       <Suspense key={query + page} fallback={<TableSkeleton />}>
         <UsersTable query={query} page={page} adminId={admin.id} />
       </Suspense>
-      <Pagination page={page} totalPages={totalPages} />
+      <ListPagination page={page} totalPages={totalPages} />
     </div>
   );
 }

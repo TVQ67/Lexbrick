@@ -35,13 +35,7 @@
     }
   },
   // các tệp được kiểm tra kiểu
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
   // các thư mục bỏ qua
   "exclude": ["node_modules"]
 }

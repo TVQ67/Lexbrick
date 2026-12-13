@@ -1,4 +1,4 @@
-import { ListSkeleton } from "@/app/ui/skeletons";
+import { ListSkeleton } from "@/components/skeletons/list-skeleton";
 
 export default function Loading() {
   return (

@@ -1,4 +1,4 @@
-import { TableSkeleton } from "@/app/ui/skeletons";
+import { TableSkeleton } from "@/components/skeletons/table-skeleton";
 
 export default function Loading() {
   return (

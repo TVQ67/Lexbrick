@@ -1,7 +1,7 @@
 # Lexbrick – Từ điển Anh–Việt (Next.js)
 
 Từ điển Anh–Việt xây bằng **Next.js App Router (TypeScript)**, **Neon PostgreSQL** (dữ liệu người dùng) và
-**SQLite đóng gói sẵn** (`dictionary_en_vi.db`, chỉ đọc). Giao diện neobrutalism tông cyan, tiếng Việt.
+**SQLite đóng gói sẵn** (`data/dictionary_en_vi.db`, chỉ đọc). Giao diện [neobrutalism.dev](https://www.neobrutalism.dev) tông cyan, tiếng Việt.
 
 **Tính năng:** tra từ Anh → Việt có gợi ý khi gõ và gợi ý khi gõ sai chính tả, tìm Việt → Anh (gõ tiếng Việt có dấu),
 nghe phát âm, ảnh minh họa từ Wikipedia, Từ của ngày, đăng ký / đăng nhập, quên mật khẩu qua email, lưu từ và xuất CSV,
@@ -9,29 +9,46 @@ lịch sử tra cứu, thêm / sửa / xóa từ riêng (nhiều phiên âm, nhi
 (dashboard 7 ngày, người dùng, xử lý báo lỗi, sửa từ chung). Bảng nào cũng có tìm kiếm và phân trang theo địa chỉ (`?query=&page=`).
 
 **Tài khoản mẫu (sau khi gọi `/seed`):** `admin@lexbrick.local` / `admin123` và `student@lexbrick.local` / `student123`.
-> **Đổi hai mật khẩu này ngay sau khi triển khai công khai** (trang *Hồ sơ → Đổi mật khẩu*): chúng nằm trong mã nguồn.
+
+> **Đổi hai mật khẩu này ngay sau khi triển khai công khai** (trang _Hồ sơ → Đổi mật khẩu_): chúng nằm trong mã nguồn.
 
 ## Cấu trúc thư mục
 
 ```
 lexbrick/
-├─ auth.ts                       cấu hình Better Auth (đăng nhập), proxy.ts chặn trang cần đăng nhập
-├─ app/seed/route.ts             /seed: tạo 16 bảng + dữ liệu mẫu cho Neon (cần SEED_SECRET)
-├─ dictionary_en_vi.db           từ điển SQLite (tải ở Bước 1, ~45 MB)
-├─ next.config.ts                đóng gói .db vào đúng 4 route (`/`, `/word`, `/api/suggest`, `/search`)
-├─ .npmrc                        package-lock=false (xem Xử lý lỗi thường gặp)
-├─ app/
+├─ app/                          chỉ chứa route: page, layout, loading, error, route handler
 │  ├─ page.tsx                   trang chủ + Từ của ngày
-│  ├─ word/[headword]/page.tsx   chi tiết từ (ghi lịch sử khi ?from=search)
+│  ├─ word/[headword]/           chi tiết từ (ghi lịch sử khi ?from=search)
 │  ├─ words/new, words/[id]/edit thêm / sửa từ của bạn
 │  ├─ saved, history, profile    từ đã lưu, lịch sử, hồ sơ
-│  ├─ login, register            đăng nhập, đăng ký
-│  ├─ admin, admin/users         dashboard và quản lý người dùng
-│  ├─ api/suggest/route.ts       gợi ý từ khi gõ
-│  ├─ lib/   db.ts  auth.ts  data.ts  actions.ts
-│  └─ ui/    fonts  skeletons  shell  search  word-view  word-form  pagination  admin-dashboard
-└─ components/ui/  neobrutalism.tsx  confirm-action.tsx
+│  ├─ login, register, ...       đăng nhập, đăng ký, quên / đặt lại mật khẩu
+│  ├─ admin, admin/users, admin/reports   dashboard, quản lý người dùng, báo lỗi
+│  ├─ api/suggest, api/auth      gợi ý từ khi gõ; Better Auth
+│  └─ seed/route.ts              /seed: tạo bảng + dữ liệu mẫu cho Neon (cần SEED_SECRET)
+├─ components/
+│  ├─ ui/                        thành phần chép nguyên từ neobrutalism.dev (button, card, sidebar, ...)
+│  ├─ layout/                    thanh bên, thanh trên điện thoại, chân trang, logo
+│  ├─ words/  auth/  saved/  history/  profile/  reports/  admin/   thành phần riêng của từng tính năng
+│  ├─ shared/                    bảng tìm kiếm, phân trang, hộp thoại xác nhận dùng chung
+│  └─ skeletons/                 khung chờ khi đang tải
+├─ lib/
+│  ├─ db/                        postgres.ts (Neon), dictionary.ts (SQLite), schema.ts, sample-data.ts
+│  ├─ data/                      câu truy vấn SQL, mỗi tệp một nhóm (words, saved, history, users, reports, admin, ...)
+│  ├─ actions/                   Server Action, mỗi tệp một nhóm (auth, words, saved, history, reports, admin)
+│  ├─ auth.ts  session.ts  email.ts       Better Auth, người dùng hiện tại, gửi email
+│  └─ definitions.ts  utils.ts  forms.ts  format.ts  ...   kiểu dữ liệu và hàm nhỏ dùng chung
+├─ hooks/use-mobile.ts           hook của thanh bên (chép từ neobrutalism.dev)
+├─ data/dictionary_en_vi.db      từ điển SQLite (tải ở Bước 1, ~45 MB)
+├─ types/                        khai báo kiểu cho thư viện không có sẵn kiểu
+├─ proxy.ts                      chặn trang cần đăng nhập
+├─ next.config.ts                đóng gói .db vào đúng 4 route (`/`, `/word`, `/api/suggest`, `/search`)
+├─ components.json               cấu hình shadcn/ui để thêm thành phần: `npx shadcn@latest add https://neobrutalism.dev/r/<tên>.json`
+└─ eslint.config.mjs  .prettierrc.json  .env.example  .npmrc
 ```
+
+**Lệnh thường dùng:** `npm run dev` (chạy thử), `npm run lint` (ESLint), `npm run typecheck` (kiểm tra kiểu), `npm run format` (Prettier),
+`npm run build` (bản triển khai). Hai thư mục `components/ui` và `hooks/use-mobile.ts` là mã chép nguyên từ neobrutalism.dev nên được
+loại khỏi ESLint và Prettier để còn đối chiếu với bản gốc.
 
 ## Yêu cầu
 
@@ -44,28 +61,28 @@ lexbrick/
 ## Bước 1. Tải `dictionary_en_vi.db`
 
 Tệp nằm ngay thư mục gốc của kho `skypediacode/english-vietnamese-dictionary` (~45 MB, ~106 nghìn từ tiếng Anh).
-Đặt nó **cùng cấp với `package.json`** và giữ nguyên tên `dictionary_en_vi.db`.
+Đặt nó vào thư mục **`data/`** (cùng cấp với `package.json`) và giữ nguyên tên `dictionary_en_vi.db`.
 
 **Linux / macOS / Git Bash:**
 
 ```bash
-curl -L -o dictionary_en_vi.db https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db
+curl -L -o data/dictionary_en_vi.db https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db
 ```
 
 **Windows PowerShell:**
 
 ```powershell
-Invoke-WebRequest -Uri "https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db" -OutFile "dictionary_en_vi.db"
+Invoke-WebRequest -Uri "https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db" -OutFile "data/dictionary_en_vi.db"
 ```
 
-**Hoặc bằng trình duyệt:** mở trang kho trên GitHub, bấm vào `dictionary_en_vi.db`, chọn *Download raw file*.
+**Hoặc bằng trình duyệt:** mở trang kho trên GitHub, bấm vào `dictionary_en_vi.db`, chọn _Download raw file_.
 
 **Kiểm tra (không bắt buộc):**
 
 ```bash
-ls -l dictionary_en_vi.db                      # khoảng 45 MB; nếu chỉ vài KB là bạn đã tải nhầm trang HTML
-sqlite3 dictionary_en_vi.db ".tables"          # definitions  pronunciations  word_definitions  words
-sqlite3 dictionary_en_vi.db "SELECT COUNT(*) FROM words WHERE lang_code = 'en';"
+ls -l data/dictionary_en_vi.db                      # khoảng 45 MB; nếu chỉ vài KB là bạn đã tải nhầm trang HTML
+sqlite3 data/dictionary_en_vi.db ".tables"          # definitions  pronunciations  word_definitions  words
+sqlite3 data/dictionary_en_vi.db "SELECT COUNT(*) FROM words WHERE lang_code = 'en';"
 ```
 
 > **Giấy phép:** dữ liệu theo **CC BY-SA 4.0** (Skypedia, dựa trên MinhQND Dictionary, Wiktionary…).
@@ -75,7 +92,7 @@ sqlite3 dictionary_en_vi.db "SELECT COUNT(*) FROM words WHERE lang_code = 'en';"
 
 ## Bước 2. Tạo Neon PostgreSQL trong Vercel Storage (bảng và dữ liệu mẫu tạo ở Bước 3 bằng `/seed`)
 
-Vercel không còn có Postgres riêng; thay vào đó bạn tạo cơ sở dữ liệu **Neon** qua *Marketplace* và Vercel tự đưa
+Vercel không còn có Postgres riêng; thay vào đó bạn tạo cơ sở dữ liệu **Neon** qua _Marketplace_ và Vercel tự đưa
 thông tin kết nối vào dự án dưới dạng biến môi trường. Tên nút trên giao diện có thể thay đổi đôi chút theo thời gian.
 
 1. Đăng nhập [vercel.com](https://vercel.com) → tab **Storage** → **Create Database** → chọn **Neon** (Postgres).
@@ -136,7 +153,7 @@ npm run build && npm run start
 
 ## Bước 4. Triển khai lên Vercel (gói Hobby)
 
-1. **Đưa mã lên GitHub** (nhớ có `dictionary_en_vi.db` trong thư mục; tệp ~45 MB, dưới giới hạn 100 MB của GitHub).
+1. **Đưa mã lên GitHub** (nhớ có `data/dictionary_en_vi.db`; tệp ~45 MB, dưới giới hạn 100 MB của GitHub).
    Tệp `.env.local` đã nằm trong `.gitignore`, **không** được commit.
 
    ```bash
@@ -153,12 +170,12 @@ npm run build && npm run start
 3. **Nối cơ sở dữ liệu:** vào tab **Storage** của dự án (hoặc trang cơ sở dữ liệu ở Bước 2) → **Connect Project**
    → chọn dự án `lexbrick`. Vercel sẽ thêm các biến như `POSTGRES_URL` vào **Settings → Environment Variables**.
    Hãy mở trang đó và **xác nhận có `POSTGRES_URL`**. Nếu không có, tự thêm với giá trị chuỗi kết nối ở Bước 2.4.
-4. **Thêm biến môi trường:** *Settings → Environment Variables → Add* (chọn cả Production, Preview, Development):
+4. **Thêm biến môi trường:** _Settings → Environment Variables → Add_ (chọn cả Production, Preview, Development):
    `AUTH_SECRET` (chuỗi ngẫu nhiên tạo ở Bước 3, không dùng lại chuỗi của người khác), `BETTER_AUTH_URL` (địa chỉ
    website trên Vercel, ví dụ `https://lexbrick.vercel.app`) và `SEED_SECRET`. Sau khi deploy, mở
    `https://<tên-miền>/seed?secret=<SEED_SECRET>` một lần rồi **xóa biến `SEED_SECRET`** và Redeploy.
 5. Bấm **Deploy** (hoặc **Redeploy** nếu đã deploy trước khi thêm biến). Vercel build bằng `npm run build`.
-6. *(Khuyến nghị)* Đặt **Function Region** gần Neon (ví dụ Singapore `sin1`) tại *Settings → Functions*
+6. _(Khuyến nghị)_ Đặt **Function Region** gần Neon (ví dụ Singapore `sin1`) tại _Settings → Functions_
    để truy vấn nhanh hơn.
 
 ### Kiểm tra sau khi triển khai
@@ -166,7 +183,7 @@ npm run build && npm run start
 - Mở trang chủ: thấy ô tìm kiếm và thẻ **Từ của ngày**.
 - Tra `book`, rồi tra một từ lạ như `run`; từ mới phải hiện đầy đủ nghĩa và ví dụ.
 - Đăng nhập `admin@lexbrick.local` / `admin123` → **đổi mật khẩu** → mở `/admin` xem biểu đồ 7 ngày.
-- Gõ từ không tồn tại (ví dụ `zzzqqxx`): hiện thông báo không tìm thấy; trang *Lịch sử* ghi 1 dòng "Không tìm thấy".
+- Gõ từ không tồn tại (ví dụ `zzzqqxx`): hiện thông báo không tìm thấy; trang _Lịch sử_ ghi 1 dòng "Không tìm thấy".
 
 ### Ghi chú về gói Hobby
 
@@ -180,17 +197,17 @@ npm run build && npm run start
 
 ## Xử lý lỗi thường gặp
 
-| Triệu chứng | Nguyên nhân và cách sửa |
-| --- | --- |
-| `SqliteError: unable to open database file` | Thiếu `dictionary_en_vi.db` ở thư mục gốc, hoặc tên sai. Làm lại Bước 1 rồi commit / deploy lại. |
-| `relation "words" does not exist` | Chưa gọi `/seed` (Bước 3), hoặc chạy trên nhầm cơ sở dữ liệu. |
-| `Thiếu biến môi trường AUTH_SECRET` | Chưa đặt `AUTH_SECRET` trong `.env.local` (máy) hoặc Environment Variables (Vercel). |
-| Lỗi kết nối: `connection refused` / `SSL` | `POSTGRES_URL` sai hoặc thiếu `?sslmode=require`. Sao chép lại từ Neon. |
-| `Could not locate the bindings file` / `ERR_DLOPEN_FAILED` | `better-sqlite3` được cài bằng Node khác phiên bản. Xóa `node_modules`, dùng Node 22+ rồi `npm install` lại. |
-| Build lỗi khi tải Google Fonts | Máy đang ngoại tuyến hoặc bị chặn `fonts.googleapis.com`. Bật Internet rồi build lại. |
-| Đăng nhập xong vẫn như chưa đăng nhập | Cookie bị chặn hoặc `AUTH_SECRET` đã đổi (phiên cũ mất hiệu lực): đăng nhập lại. |
+| Triệu chứng                                                  | Nguyên nhân và cách sửa                                                                                                                                                                         |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SqliteError: unable to open database file`                  | Thiếu `data/dictionary_en_vi.db`, hoặc tên sai. Làm lại Bước 1 rồi commit / deploy lại.                                                                                                         |
+| `relation "words" does not exist`                            | Chưa gọi `/seed` (Bước 3), hoặc chạy trên nhầm cơ sở dữ liệu.                                                                                                                                   |
+| `Thiếu biến môi trường AUTH_SECRET`                          | Chưa đặt `AUTH_SECRET` trong `.env.local` (máy) hoặc Environment Variables (Vercel).                                                                                                            |
+| Lỗi kết nối: `connection refused` / `SSL`                    | `POSTGRES_URL` sai hoặc thiếu `?sslmode=require`. Sao chép lại từ Neon.                                                                                                                         |
+| `Could not locate the bindings file` / `ERR_DLOPEN_FAILED`   | `better-sqlite3` được cài bằng Node khác phiên bản. Xóa `node_modules`, dùng Node 22+ rồi `npm install` lại.                                                                                    |
+| Build lỗi khi tải Google Fonts                               | Máy đang ngoại tuyến hoặc bị chặn `fonts.googleapis.com`. Bật Internet rồi build lại.                                                                                                           |
+| Đăng nhập xong vẫn như chưa đăng nhập                        | Cookie bị chặn hoặc `AUTH_SECRET` đã đổi (phiên cũ mất hiệu lực): đăng nhập lại.                                                                                                                |
 | `npm install` báo `gyp ERR!` / đòi Python hoặc Visual Studio | Có tệp `package-lock.json` nên npm cố biên dịch `better-sqlite3` từ mã nguồn. Giữ nguyên `.npmrc` (`package-lock=false`), xóa `package-lock.json` và `node_modules` rồi chạy lại `npm install`. |
-| Một số từ đã nhập hiển thị loại từ "Khác" | Mã loại từ trong từ điển gốc chưa có trong bảng ánh xạ ở `data.ts` (`posNames`). |
+| Một số từ đã nhập hiển thị loại từ "Khác"                    | Mã loại từ trong từ điển gốc chưa có trong bảng ánh xạ ở `data.ts` (`posNames`).                                                                                                                |
 
 ## Nguồn dữ liệu
 
@@ -203,21 +220,21 @@ npm run build && npm run start
 
 ## 1. Đồ án này nằm ở đâu trong khóa học Next.js Dashboard
 
-| Chương trong khóa học | Phần tương ứng trong Lexbrick |
-| --- | --- |
-| Thư mục, CSS, phông chữ | `app/layout.tsx`, `app/globals.css`, `app/ui/fonts.ts` |
-| Tạo layout và trang | `app/layout.tsx` (SideNav + nội dung), `sidenav.tsx`, `nav-links.tsx` |
-| Chuyển trang | `Link`, `usePathname` trong `nav-links.tsx`; `proxy.ts` |
-| Cơ sở dữ liệu | Neon PostgreSQL, `app/seed/route.ts` (giống `/seed` của khóa học), `app/lib/db.ts` |
-| Lấy dữ liệu | `app/lib/data.ts` (viết SQL bằng thư viện `postgres`) |
-| Rendering tĩnh / động | các trang dùng cookie nên là trang động |
-| Streaming | `loading.tsx`, `Suspense`, `app/ui/skeletons.tsx` |
-| Tìm kiếm và phân trang | `table-search.tsx`, `pagination.tsx`, `?query=&page=` ở `saved`, `history`, `admin/users`, `admin/reports` |
-| Thay đổi dữ liệu | Server Action trong `app/lib/actions.ts`, `useActionState`, `.bind(null, id)` ở trang sửa từ |
-| Xử lý lỗi | `error.tsx`, `not-found.tsx`, `notFound()` ở trang sửa từ |
-| Kiểm tra dữ liệu nhập | `zod` trong `actions.ts`, lỗi từng ô hiện bằng `Field` + `aria-describedby` |
-| Xác thực | Better Auth thay NextAuth: `auth.ts`, `proxy.ts`, `app/lib/session.ts` |
-| Metadata | `metadata` / `generateMetadata`, `opengraph-image.tsx`, `icon.svg` |
+| Chương trong khóa học   | Phần tương ứng trong Lexbrick                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Thư mục, CSS, phông chữ | `app/layout.tsx`, `app/globals.css`, `lib/fonts.ts`                                                                               |
+| Tạo layout và trang     | `app/layout.tsx` (thanh bên + nội dung), `components/layout/app-sidebar.tsx`, `nav-links.tsx`                                     |
+| Chuyển trang            | `Link`, `usePathname` trong `components/layout/nav-links.tsx`; `proxy.ts`                                                         |
+| Cơ sở dữ liệu           | Neon PostgreSQL, `app/seed/route.ts` (giống `/seed` của khóa học), `lib/db/postgres.ts`                                           |
+| Lấy dữ liệu             | `lib/data/*.ts` (viết SQL bằng thư viện `postgres`)                                                                               |
+| Rendering tĩnh / động   | các trang dùng cookie nên là trang động                                                                                           |
+| Streaming               | `loading.tsx`, `Suspense`, `components/skeletons/`                                                                                |
+| Tìm kiếm và phân trang  | `components/shared/table-search.tsx`, `list-pagination.tsx`, `?query=&page=` ở `saved`, `history`, `admin/users`, `admin/reports` |
+| Thay đổi dữ liệu        | Server Action trong `lib/actions/*.ts`, `useActionState`, `.bind(null, id)` ở trang sửa từ                                        |
+| Xử lý lỗi               | `error.tsx`, `not-found.tsx`, `notFound()` ở trang sửa từ                                                                         |
+| Kiểm tra dữ liệu nhập   | `zod` trong `lib/actions/*.ts`, lỗi từng ô hiện bằng `Field` + `FieldError`                                                       |
+| Xác thực                | Better Auth thay NextAuth: `lib/auth.ts`, `proxy.ts`, `lib/session.ts`                                                            |
+| Metadata                | `metadata` / `generateMetadata`, `opengraph-image.tsx`, `icon.svg`                                                                |
 
 ## 2. Dữ liệu chạy thế nào
 
@@ -259,4 +276,3 @@ npm run build && npm run start
     trước ô bắt đầu bằng `=`, `+`, `-`, `@` để Excel không chạy chúng như công thức.
 11. **Làm sao thêm một cột vào bảng?** Sửa lược đồ trong `app/seed/route.ts` (và chạy `ALTER TABLE` trên Neon), thêm cột vào kiểu trong
     `definitions.ts`, vào câu SQL trong `data.ts`, rồi hiển thị ở trang.
-

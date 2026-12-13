@@ -7,7 +7,7 @@ import { getSessionCookie } from "better-auth/cookies";
 export function proxy(request: NextRequest) {
   // tách đường dẫn và phần ?query của địa chỉ đang vào
   const { pathname, search } = request.nextUrl;
-  // có cookie đăng nhập hay không (chỉ kiểm tra sơ bộ, kiểm tra thật nằm trong app/lib/session.ts)
+  // có cookie đăng nhập hay không (chỉ kiểm tra sơ bộ, kiểm tra thật nằm trong lib/session.ts)
   const loggedIn = Boolean(getSessionCookie(request));
   // đây có phải trang đăng nhập hoặc đăng ký không
   const isAuthPage = pathname === "/login" || pathname === "/register";

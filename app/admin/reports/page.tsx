@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getReportPages } from "@/app/lib/data";
-import { requireAdmin } from "@/app/lib/session";
-import { parsePage, parseQuery } from "@/app/lib/utils";
-import { Pagination } from "@/app/ui/pagination";
-import ReportsTable from "@/app/ui/reports-table";
-import { TableSkeleton } from "@/app/ui/skeletons";
-import { TableSearch } from "@/app/ui/table-search";
+import { ReportsTable } from "@/components/admin/reports-table";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { TableSearch } from "@/components/shared/table-search";
+import { TableSkeleton } from "@/components/skeletons/table-skeleton";
+import { getReportPages } from "@/lib/data/reports";
+import { parsePage } from "@/lib/pagination";
+import { requireAdmin } from "@/lib/session";
+import { parseQuery } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Báo lỗi nghĩa" };
 
@@ -28,7 +29,7 @@ export default async function AdminReportsPage({
       <Suspense key={query + page} fallback={<TableSkeleton />}>
         <ReportsTable query={query} page={page} adminId={admin.id} />
       </Suspense>
-      <Pagination page={page} totalPages={totalPages} />
+      <ListPagination page={page} totalPages={totalPages} />
     </div>
   );
 }

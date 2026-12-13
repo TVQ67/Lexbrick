@@ -1,11 +1,11 @@
 // NextResponse: tạo phản hồi JSON; NextRequest: kiểu của yêu cầu gửi tới
 import { NextResponse, type NextRequest } from "next/server";
 // suggestWords: lấy danh sách từ gợi ý
-import { suggestWords } from "@/app/lib/data";
+import { suggestWords } from "@/lib/data/words";
 // getSessionUser: biết ai đang gõ để chỉ gợi ý từ họ nhìn thấy được
-import { getSessionUser } from "@/app/lib/session";
+import { getSessionUser } from "@/lib/session";
 // cleanKeyword: làm sạch từ khóa
-import { cleanKeyword } from "@/app/lib/utils";
+import { cleanKeyword } from "@/lib/keyword";
 
 // luôn chạy mới mỗi lần, không lưu đệm
 export const dynamic = "force-dynamic";

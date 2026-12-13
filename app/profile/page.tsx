@@ -1,30 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PencilSquareIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline"; // Heroicons thay cho lucide-react
-import { deleteWordAction } from "@/app/lib/actions";
-import { requireUser } from "@/app/lib/session"; // requireUser nay nằm trong session.ts
-import { getProfileStats, listMyReports, listMyWords } from "@/app/lib/data";
-import { PasswordForm } from "@/app/profile/password-form";
-import { ReportStatus } from "@/app/ui/report-status";
-import { ConfirmAction } from "@/components/ui/confirm-action";
-import {
-  Badge,
-  Card,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
-  buttonClass,
-} from "@/components/ui/neobrutalism";
+import { Plus, SquarePen, Trash2 } from "lucide-react";
+import { PasswordForm } from "@/components/profile/password-form";
+import { ReportStatus } from "@/components/reports/report-status";
+import { ConfirmAction } from "@/components/shared/confirm-action";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { deleteWordAction } from "@/lib/actions/words";
+import { getProfileStats } from "@/lib/data/users";
+import { listMyReports } from "@/lib/data/reports";
+import { listMyWords } from "@/lib/data/words";
+import { formatLongDate } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Hồ sơ của tôi" };
-
-const dateFormat = new Intl.DateTimeFormat("vi-VN", {
-  dateStyle: "long",
-  timeZone: "Asia/Ho_Chi_Minh",
-});
 
 export default async function ProfilePage() {
   const user = await requireUser();
@@ -38,51 +30,59 @@ export default async function ProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-5">
-          <Card className="flex flex-col gap-3 p-6">
-            <div className="flex items-center gap-4">
-              <span
-                aria-hidden="true"
-                className="flex size-14 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-2xl font-heading shadow-shadow"
-              >
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-              <div className="min-w-0">
-                <h2 className="break-all text-2xl">{user.name}</h2>
-                <Badge tone={user.role === "admin" ? "default" : "soft"} className="mt-1">
-                  {user.role === "admin" ? "Quản trị viên" : "Thành viên"}
-                </Badge>
+          <Card>
+            <CardContent className="flex flex-col gap-3">
+              <div className="flex items-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex size-14 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-2xl font-heading shadow-shadow"
+                >
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-2xl break-all">{user.name}</h2>
+                  <Badge variant={user.role === "admin" ? "default" : "neutral"} className="mt-1">
+                    {user.role === "admin" ? "Quản trị viên" : "Thành viên"}
+                  </Badge>
+                </div>
               </div>
-            </div>
-            <div className="flex flex-col gap-1 border-t-2 border-border pt-3 text-sm">
-              <p className="break-all">
-                <strong>Email:</strong> {user.email}
-              </p>
-              <p className="text-foreground/80">
-                <strong>Tham gia:</strong> {dateFormat.format(user.createdAt)}
-              </p>
-            </div>
+              <div className="flex flex-col gap-1 border-t-2 border-border pt-3 text-sm">
+                <p className="break-all">
+                  <strong>Email:</strong> {user.email}
+                </p>
+                <p className="text-foreground/80">
+                  <strong>Tham gia:</strong> {formatLongDate.format(user.createdAt)}
+                </p>
+              </div>
+            </CardContent>
           </Card>
 
           <div className="grid grid-cols-2 gap-4">
             <Link href="/saved" className="block">
-              <Card tone="main" className="h-full p-4 hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
-                <p className="text-4xl font-heading leading-none">{stats.saved}</p>
-                <p className="mt-1.5 text-sm font-heading">từ đã lưu</p>
+              <Card size="sm" className="h-full bg-main hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
+                <CardContent>
+                  <p className="text-4xl leading-none font-heading">{stats.saved}</p>
+                  <p className="mt-1.5 text-sm font-heading">từ đã lưu</p>
+                </CardContent>
               </Card>
             </Link>
             <Link href="/history" className="block">
-              <Card className="h-full p-4 hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
-                <p className="text-4xl font-heading leading-none">{stats.searches}</p>
-                <p className="mt-1.5 text-sm font-heading">lượt tra cứu</p>
+              <Card size="sm" className="h-full hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
+                <CardContent>
+                  <p className="text-4xl leading-none font-heading">{stats.searches}</p>
+                  <p className="mt-1.5 text-sm font-heading">lượt tra cứu</p>
+                </CardContent>
               </Card>
             </Link>
           </div>
         </div>
 
         <div className="lg:col-span-7">
-          <Card className="h-full p-6">
-            <h2 className="mb-4 text-xl">Đổi mật khẩu</h2>
-            <PasswordForm />
+          <Card className="h-full">
+            <CardContent>
+              <h2 className="mb-4 text-xl">Đổi mật khẩu</h2>
+              <PasswordForm />
+            </CardContent>
           </Card>
         </div>
       </div>
@@ -93,48 +93,47 @@ export default async function ProfilePage() {
             <h2 id="my-words" className="text-2xl">
               Từ của tôi
             </h2>
-            <Badge tone="white">{myWords.length} từ</Badge>
+            <Badge variant="neutral">{myWords.length} từ</Badge>
           </div>
-          <Link href="/words/new" className={buttonClass()}>
-            <PlusIcon />
+          <Link href="/words/new" className={buttonVariants()}>
+            <Plus />
             Thêm từ mới
           </Link>
         </div>
 
         {myWords.length === 0 ? (
-          <Card tone="soft" className="p-6">
-            <p>Bạn chưa thêm từ nào. Từ bạn thêm sẽ chỉ hiển thị với riêng bạn.</p>
-          </Card>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>Bạn chưa thêm từ nào. Từ bạn thêm sẽ chỉ hiển thị với riêng bạn.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <Table>
-            <TableHead>
-              <tr>
-                <TableHeaderCell>Từ</TableHeaderCell>
-                <TableHeaderCell>Nghĩa</TableHeaderCell>
-                <TableHeaderCell>Từ loại</TableHeaderCell>
-                <TableHeaderCell className="text-right">Thao tác</TableHeaderCell>
-              </tr>
-            </TableHead>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Từ</TableHead>
+                <TableHead>Nghĩa</TableHead>
+                <TableHead>Từ loại</TableHead>
+                <TableHead className="text-right">Thao tác</TableHead>
+              </TableRow>
+            </TableHeader>
             <TableBody>
               {myWords.map((word) => (
                 <TableRow key={word.id}>
                   <TableCell>
                     <Link
                       href={`/word/${encodeURIComponent(word.headword)}`}
-                      className="break-all font-heading underline-offset-4 hover:underline"
+                      className="font-heading break-all underline-offset-4 hover:underline"
                     >
                       {word.headword}
                     </Link>
                   </TableCell>
                   <TableCell>{word.translation ?? "—"}</TableCell>
-                  <TableCell>{word.pos_vi ? <Badge tone="soft">{word.pos_vi}</Badge> : "—"}</TableCell>
+                  <TableCell>{word.pos_vi ? <Badge variant="neutral">{word.pos_vi}</Badge> : "—"}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <Link
-                        href={`/words/${word.id}/edit`}
-                        className={buttonClass({ variant: "neutral", size: "sm" })}
-                      >
-                        <PencilSquareIcon />
+                      <Link href={`/words/${word.id}/edit`} className={buttonVariants({ variant: "neutral", size: "sm" })}>
+                        <SquarePen />
                         Sửa
                       </Link>
                       <ConfirmAction
@@ -145,7 +144,7 @@ export default async function ProfilePage() {
                         confirmLabel="Xóa từ"
                         ariaLabel={`Xóa từ ${word.headword}`}
                       >
-                        <TrashIcon />
+                        <Trash2 />
                         Xóa
                       </ConfirmAction>
                     </div>
@@ -162,28 +161,30 @@ export default async function ProfilePage() {
           Báo cáo của tôi
         </h2>
         {myReports.length === 0 ? (
-          <Card tone="soft" className="p-6">
-            <p>Bạn chưa báo lỗi nghĩa nào. Mở một từ và bấm “Báo lỗi nghĩa” nếu thấy sai sót.</p>
-          </Card>
+          <Empty>
+            <EmptyHeader>
+              <EmptyDescription>Bạn chưa báo lỗi nghĩa nào. Mở một từ và bấm “Báo lỗi nghĩa” nếu thấy sai sót.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <Table>
-            <TableHead>
-              <tr>
-                <TableHeaderCell>Từ</TableHeaderCell>
-                <TableHeaderCell>Hạng mục</TableHeaderCell>
-                <TableHeaderCell>Trạng thái</TableHeaderCell>
-                <TableHeaderCell>Ngày gửi</TableHeaderCell>
-              </tr>
-            </TableHead>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Từ</TableHead>
+                <TableHead>Hạng mục</TableHead>
+                <TableHead>Trạng thái</TableHead>
+                <TableHead>Ngày gửi</TableHead>
+              </TableRow>
+            </TableHeader>
             <TableBody>
               {myReports.map((report) => (
                 <TableRow key={report.id}>
-                  <TableCell className="break-all font-heading">{report.headword}</TableCell>
+                  <TableCell className="font-heading break-all">{report.headword}</TableCell>
                   <TableCell>{report.category}</TableCell>
                   <TableCell>
                     <ReportStatus status={report.status} />
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{dateFormat.format(report.created_at)}</TableCell>
+                  <TableCell className="whitespace-nowrap">{formatLongDate.format(report.created_at)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

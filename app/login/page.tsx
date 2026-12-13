@@ -1,9 +1,9 @@
 // Metadata: kiểu thông tin trang
 import type { Metadata } from "next";
-// safeRedirectPath: chỉ nhận đường dẫn nội bộ cho callbackUrl
-import { safeRedirectPath } from "@/app/lib/utils";
 // LoginForm: form đăng nhập (chạy trên trình duyệt)
-import LoginForm from "@/app/ui/login-form";
+import { LoginForm } from "@/components/auth/login-form";
+// safeRedirectPath: chỉ nhận đường dẫn nội bộ cho callbackUrl
+import { safeRedirectPath } from "@/lib/url";
 
 // tiêu đề tab trình duyệt
 export const metadata: Metadata = { title: "Đăng nhập" };
