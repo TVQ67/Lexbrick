@@ -47,7 +47,7 @@ function PaginationLink({
   isActive?: boolean
   size?: "default" | "sm" | "lg" | "icon"
 }) {
-  // Dùng Link của Next để chuyển trang không tải lại; truyền aria-disabled để làm mờ và chặn bấm (vd nút Trước ở trang 1)
+
   return (
     <Link
       data-slot="pagination-link"

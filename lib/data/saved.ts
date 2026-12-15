@@ -1,24 +1,13 @@
-/**
- * @summary Truy vấn danh sách từ vựng đã lưu của người dùng (phân trang, tìm kiếm, xuất CSV và kiểm tra trạng thái đã lưu).
- * @purpose Cung cấp dữ liệu cho trang Từ đã lưu (/saved), tính năng xuất file CSV (/saved/export) và nút Lưu trên trang chi tiết từ.
- * @role Server Data Query
- * @usedIn app/saved/page.tsx, components/saved/saved-list.tsx, app/saved/export/route.ts, app/word/[headword]/page.tsx
- * @flow (1) getSavedPages & listSaved: Lọc theo user_id và từ khóa (khớp headword hoặc nghĩa ngắn) -> Phân trang 12 từ/trang. (2) listSavedForExport: Gom phiên âm, từ loại, nghĩa, ví dụ của toàn bộ từ đã lưu để xuất CSV. (3) isSaved: Kiểm tra 1 từ đã được user lưu chưa.
- */
-
-// "server-only": Chỉ chạy trên máy chủ.
 import "server-only";
-// sql: Kết nối PostgreSQL dạng parameterized query chống SQL injection.
+
 import { sql } from "@/lib/db/postgres";
-// WordListItem: Kiểu dữ liệu một thẻ từ vựng trong danh sách.
+
 import type { WordListItem } from "@/lib/definitions";
-// likePattern, listColumns: Các đoạn SQL dùng chung cho tìm kiếm LIKE và chọn cột hiển thị danh sách.
+
 import { likePattern, listColumns } from "./sql-fragments";
 
-// Số lượng từ hiển thị trên mỗi trang của danh sách Đã lưu.
 const SAVED_PER_PAGE = 12;
 
-// savedFilter: Điều kiện lọc từ đã lưu: thuộc về đúng user_id, và nếu có từ khóa thì khớp từ tiếng Anh hoặc ít nhất một nghĩa tiếng Việt.
 const savedFilter = (uid: number, query: string) =>
   query
     ? sql`s.user_id = ${uid} AND (
@@ -27,7 +16,6 @@ const savedFilter = (uid: number, query: string) =>
       )`
     : sql`s.user_id = ${uid}`;
 
-// getSavedPages: Tính tổng số trang của danh sách từ đã lưu (trả về 0 nếu người dùng chưa lưu từ nào).
 export async function getSavedPages(uid: number, query: string): Promise<number> {
   const [row] = await sql<{ total: number }[]>`
     SELECT COUNT(*)::int AS total
@@ -36,7 +24,6 @@ export async function getSavedPages(uid: number, query: string): Promise<number>
   return Math.ceil(row.total / SAVED_PER_PAGE);
 }
 
-// listSaved: Lấy danh sách các từ đã lưu cho một trang (page bắt đầu từ 1), từ mới lưu gần nhất xếp lên đầu.
 export async function listSaved(uid: number, query: string, page: number): Promise<WordListItem[]> {
   const rows = await sql<WordListItem[]>`
     SELECT ${listColumns()}
@@ -47,7 +34,6 @@ export async function listSaved(uid: number, query: string, page: number): Promi
   return [...rows];
 }
 
-// listSavedForExport: Lấy toàn bộ từ đã lưu (không phân trang) kèm phiên âm, loại từ, nghĩa và 1 câu ví dụ để xuất ra file CSV.
 export async function listSavedForExport(uid: number) {
   return sql<{ headword: string; ipa: string | null; pos: string | null; meaning: string | null; example: string | null }[]>`
     SELECT
@@ -73,9 +59,8 @@ export async function listSavedForExport(uid: number) {
     ORDER BY s.saved_at DESC, w.id DESC`;
 }
 
-// isSaved: Kiểm tra xem người dùng (uid) đã lưu từ (wordId) hay chưa (trả về true/false).
 export async function isSaved(uid: number, wordId: number): Promise<boolean> {
-  // Dùng SELECT 1 ... LIMIT 1 để kiểm tra tồn tại nhanh nhất có thể mà không cần tải dữ liệu cột.
+
   const rows = await sql`SELECT 1 FROM saved_words WHERE user_id = ${uid} AND word_id = ${wordId} LIMIT 1`;
   return rows.length > 0;
 }

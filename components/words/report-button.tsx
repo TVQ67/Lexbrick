@@ -1,10 +1,3 @@
-/**
- * @summary Nút "Báo lỗi nghĩa" mở hộp thoại (Dialog) để gửi báo lỗi cho một từ vựng cụ thể.
- * @purpose Cho phép người dùng phản ánh sai sót (sai nghĩa, thiếu ví dụ, lỗi chính tả...) để quản trị viên kiểm tra và chỉnh sửa.
- * @role Client Component (dùng `"use client"`, `useState` cho đóng/mở và `useTransition` để gọi Server Action)
- * @usedIn components/words/word-card.tsx
- * @flow Bấm nút -> mở Dialog -> chọn hạng mục lỗi và nhập ghi chú -> bấm gửi -> gọi Server Action `reportWord(wordId, formData)` -> lỗi thì hiện ngay trong Dialog; thành công thì đóng Dialog và hiện toast.
- */
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
@@ -28,16 +21,13 @@ import { toast } from "@/components/ui/toast";
 import { reportWord } from "@/lib/actions/reports";
 import { REPORT_CATEGORIES, type State } from "@/lib/definitions";
 
-// ReportButton: nút "Báo lỗi nghĩa" mở Dialog chứa form gửi báo lỗi tới quản trị viên
 export function ReportButton({ wordId }: { wordId: number }) {
-  // open: đóng/mở Dialog (cần điều khiển để tự đóng khi gửi thành công)
   const [open, setOpen] = useState(false);
-  // state: lỗi do server trả về (errors theo từng ô, hoặc message chung); xóa mỗi lần mở lại Dialog
+
   const [state, setState] = useState<State>({});
-  // pending: true khi đang gửi request lên server, dùng để khóa nút tránh bấm đúp
+
   const [pending, startTransition] = useTransition();
 
-  // submit: gom dữ liệu form rồi gọi Server Action; thành công thì đóng Dialog và hiện toast, lỗi thì hiện trong Dialog
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -70,7 +60,7 @@ export function ReportButton({ wordId }: { wordId: number }) {
             <DialogTitle>Báo lỗi nghĩa</DialogTitle>
             <DialogDescription>Cho quản trị viên biết từ này đang sai hoặc thiếu ở đâu.</DialogDescription>
           </DialogHeader>
-          {/* Thông báo lỗi chung (ví dụ: không tìm thấy từ, đã báo lỗi từ này) */}
+
           {state.message && (
             <Alert variant="destructive">
               <AlertDescription>{state.message}</AlertDescription>

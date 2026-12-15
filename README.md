@@ -78,8 +78,8 @@ Invoke-WebRequest -Uri "https://github.com/skypediacode/english-vietnamese-dicti
 **Kiểm tra (không bắt buộc):**
 
 ```bash
-ls -l dictionary_en_vi.db                      # khoảng 45 MB; nếu chỉ vài KB là bạn đã tải nhầm trang HTML
-sqlite3 dictionary_en_vi.db ".tables"          # definitions  pronunciations  word_definitions  words
+ls -l dictionary_en_vi.db
+sqlite3 dictionary_en_vi.db ".tables"
 sqlite3 dictionary_en_vi.db "SELECT COUNT(*) FROM words WHERE lang_code = 'en';"
 ```
 
@@ -105,7 +105,7 @@ thông tin kết nối vào dự án dưới dạng biến môi trường. Tên 
 
 ```bash
 npm install
-cp .env.example .env.local        # Windows: copy .env.example .env.local
+cp .env.example .env.local
 ```
 
 Mở `.env.local` và điền:
@@ -115,7 +115,6 @@ POSTGRES_URL=<chuỗi kết nối ở Bước 2.4>
 AUTH_SECRET=<chuỗi ngẫu nhiên>
 BETTER_AUTH_URL=http://localhost:3000
 SEED_SECRET=<mật khẩu bí mật tự đặt, dùng một lần cho /seed>
-# không bắt buộc: gửi email quên mật khẩu qua Resend. Không có thì liên kết đặt lại mật khẩu được in ra cửa sổ terminal
 RESEND_API_KEY=
 EMAIL_FROM=Lexbrick <onboarding@resend.dev>
 ```
@@ -124,14 +123,13 @@ Tạo `AUTH_SECRET`:
 
 ```bash
 openssl rand -base64 32
-# hoặc, nếu không có openssl:
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
 Chạy:
 
 ```bash
-npm run dev          # http://localhost:3000
+npm run dev
 ```
 
 Tạo bảng và dữ liệu mẫu (chỉ một lần): mở `http://localhost:3000/seed?secret=<SEED_SECRET>`; thấy thông báo

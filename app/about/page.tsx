@@ -1,24 +1,13 @@
-/**
- * @summary Trang giới thiệu về ứng dụng Lexbrick, hướng dẫn sử dụng và nguồn dữ liệu từ điển.
- * @purpose Giúp người dùng hiểu rõ cách dùng các tính năng chính và ghi nhận bản quyền nguồn dữ liệu mở (CC BY-SA 4.0, Wikipedia).
- * @role Next.js Page (Server Component tĩnh)
- * @usedIn /about
- * @flow Hiển thị các thẻ thông tin tĩnh: Lexbrick là gì -> Cách dùng -> Nguồn dữ liệu.
- */
-
 import type { Metadata } from "next";
 import { Card, CardContent } from "@/components/ui/card";
 
-// Khai báo tiêu đề trang cho thẻ <title> (sẽ được ghép thành "Giới thiệu và nguồn dữ liệu | Lexbrick" nhờ template ở layout.tsx)
 export const metadata: Metadata = { title: "Giới thiệu và nguồn dữ liệu" };
 
-// AboutPage: trang thông tin tĩnh, không cần truy vấn cơ sở dữ liệu
 export default function AboutPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl sm:text-4xl">Giới thiệu và nguồn dữ liệu</h1>
 
-      {/* Thẻ 1: Giới thiệu tổng quan về mục tiêu của Lexbrick */}
       <Card>
         <CardContent className="flex flex-col gap-3">
           <h2 className="text-xl">Lexbrick là gì?</h2>
@@ -29,7 +18,6 @@ export default function AboutPage() {
         </CardContent>
       </Card>
 
-      {/* Thẻ 2: Hướng dẫn nhanh các thao tác tra cứu, tài khoản và báo lỗi */}
       <Card>
         <CardContent className="flex flex-col gap-3">
           <h2 className="text-xl">Cách dùng</h2>
@@ -41,7 +29,6 @@ export default function AboutPage() {
         </CardContent>
       </Card>
 
-      {/* Thẻ 3: Ghi nhận bản quyền dữ liệu từ điển, hình ảnh và cơ chế lưu bản sao cục bộ */}
       <Card>
         <CardContent className="flex flex-col gap-3">
           <h2 className="text-xl">Nguồn dữ liệu</h2>

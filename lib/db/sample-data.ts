@@ -1,12 +1,3 @@
-/**
- * @summary Chứa câu lệnh SQL nạp dữ liệu mẫu và danh sách tài khoản mẫu cho quá trình khởi tạo cơ sở dữ liệu (seed).
- * @purpose Giúp dự án có sẵn 2 tài khoản mẫu (Admin, Student), 3 từ vựng mẫu (book, water, bridge) và dữ liệu lịch sử 7 ngày để kiểm thử ngay sau khi cài đặt.
- * @role Seed Data (SQL + Accounts)
- * @usedIn app/seed/route.ts
- * @flow `sampleAccounts` được dùng để tạo 2 tài khoản qua Better Auth -> Sau đó `sampleDataSql` chạy khối lệnh `DO $$ ... $$` chèn từ mẫu, từ đã lưu và lịch sử tra cứu 7 ngày nếu bảng còn trống.
- */
-
-// Chuỗi SQL nạp dữ liệu mẫu (từ vựng, phiên âm, nghĩa, ví dụ, từ liên quan, từ đã lưu và lịch sử tra cứu); chỉ chạy sau khi đã tạo xong 2 tài khoản mẫu
 export const sampleDataSql = `
 DO $$
 DECLARE
@@ -150,8 +141,7 @@ FROM (
 WHERE NOT EXISTS (SELECT 1 FROM search_history); -- bảng còn trống mới nạp
 `;
 
-// Danh sách hai tài khoản mặc định dùng để kiểm thử nhanh sau khi chạy /seed (nên đổi mật khẩu nếu đưa lên môi trường thật)
 export const sampleAccounts = [
-  { name: "Admin", email: "admin@lexbrick.local", password: "admin123", role: "admin" }, // Tài khoản quản trị viên
-  { name: "Student", email: "student@lexbrick.local", password: "student123", role: "user" }, // Tài khoản người dùng thường
+  { name: "Admin", email: "admin@lexbrick.local", password: "admin123", role: "admin" },
+  { name: "Student", email: "student@lexbrick.local", password: "student123", role: "user" },
 ];
