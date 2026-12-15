@@ -53,7 +53,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const fieldVariants = cva(
-  "group/field flex w-full gap-2 font-base data-[invalid=true]:text-red-500",
+  "group/field flex w-full gap-2 font-base data-[invalid=true]:text-danger-text",
   {
     variants: {
       orientation: {
@@ -168,7 +168,7 @@ function FieldSeparator({
       />
       {children && (
         <span
-          className="relative mx-auto block w-fit bg-background px-2 font-base text-foreground"
+          className="relative mx-auto block w-fit bg-secondary-background px-2 font-base text-foreground"
           data-slot="field-separator-content"
         >
           {children}
@@ -221,7 +221,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-base text-red-500", className)}
+      className={cn("text-sm font-base text-danger-text", className)}
       {...props}
     >
       {content}

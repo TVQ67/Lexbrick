@@ -1,6 +1,5 @@
 # mã nguồn chép nguyên từ neobrutalism.dev, không định dạng lại để còn đối chiếu với bản gốc
 components/ui
-hooks/use-mobile.ts
 .next
 node_modules
 data

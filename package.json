@@ -39,6 +39,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/better-sqlite3": "^9.6.0",
+    "@types/damerau-levenshtein": "^1.0.2",
     "@types/node": "^22.0.0",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19.0.0",

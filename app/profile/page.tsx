@@ -1,3 +1,11 @@
+/**
+ * @summary Trang hồ sơ cá nhân của người dùng đang đăng nhập.
+ * @purpose Hiển thị thông tin tài khoản, thống kê từ đã lưu/lượt tra cứu, biểu mẫu đổi mật khẩu, danh sách từ do người dùng tự thêm và lịch sử báo lỗi nghĩa.
+ * @role Next.js Page (Server Component)
+ * @usedIn /profile
+ * @flow Xác thực người dùng (`requireUser`) -> gọi song song 3 truy vấn DB bằng `Promise.all` -> render thẻ thông tin, thống kê, form đổi mật khẩu, bảng "Từ của tôi" và bảng "Báo cáo của tôi".
+ */
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, SquarePen, Trash2 } from "lucide-react";
@@ -13,23 +21,29 @@ import { deleteWordAction } from "@/lib/actions/words";
 import { getProfileStats } from "@/lib/data/users";
 import { listMyReports } from "@/lib/data/reports";
 import { listMyWords } from "@/lib/data/words";
-import { formatLongDate } from "@/lib/format";
+// Tiện ích dùng chung (lib/utils.ts): formatLongDate
+import { formatLongDate } from "@/lib/utils";
 import { requireUser } from "@/lib/session";
 
+// Tiêu đề SEO của trang hồ sơ
 export const metadata: Metadata = { title: "Hồ sơ của tôi" };
 
+// ProfilePage: trang quản lý thông tin và đóng góp cá nhân của thành viên
 export default async function ProfilePage() {
+  // Kiểm tra phiên đăng nhập; chuyển hướng về /login nếu chưa đăng nhập
   const user = await requireUser();
 
-  // thông tin tài khoản đã có sẵn trong user (lấy từ phiên Better Auth), chỉ cần lấy thêm số liệu và từ của tôi
+  // thông tin tài khoản đã có sẵn trong user (lấy từ phiên Better Auth), chỉ cần lấy thêm số liệu, từ của tôi và báo cáo của tôi song song bằng Promise.all
   const [stats, myWords, myReports] = await Promise.all([getProfileStats(user.id), listMyWords(user.id), listMyReports(user.id)]);
 
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-3xl sm:text-4xl">Hồ sơ của tôi</h1>
 
+      {/* Phần trên: Chia 12 cột gồm thông tin + thống kê bên trái (5 cột) và form đổi mật khẩu bên phải (7 cột) */}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-5">
+          {/* Thẻ thông tin tài khoản (ảnh đại diện chữ cái đầu, tên, vai trò, email, ngày tham gia) */}
           <Card>
             <CardContent className="flex flex-col gap-3">
               <div className="flex items-center gap-4">
@@ -57,6 +71,7 @@ export default async function ProfilePage() {
             </CardContent>
           </Card>
 
+          {/* Hai thẻ thống kê nhanh dẫn tới trang Từ đã lưu (/saved) và Lịch sử (/history) */}
           <div className="grid grid-cols-2 gap-4">
             <Link href="/saved" className="block">
               <Card size="sm" className="h-full bg-main hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
@@ -77,6 +92,7 @@ export default async function ProfilePage() {
           </div>
         </div>
 
+        {/* Cột phải: Biểu mẫu đổi mật khẩu */}
         <div className="lg:col-span-7">
           <Card className="h-full">
             <CardContent>
@@ -87,6 +103,7 @@ export default async function ProfilePage() {
         </div>
       </div>
 
+      {/* Mục 1: Danh sách các từ vựng do chính người dùng tự thêm */}
       <section aria-labelledby="my-words" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -101,6 +118,7 @@ export default async function ProfilePage() {
           </Link>
         </div>
 
+        {/* Nếu chưa thêm từ nào thì hiện trạng thái trống (Empty); ngược lại hiện bảng danh sách kèm nút Sửa/Xóa */}
         {myWords.length === 0 ? (
           <Empty>
             <EmptyHeader>
@@ -121,6 +139,7 @@ export default async function ProfilePage() {
               {myWords.map((word) => (
                 <TableRow key={word.id}>
                   <TableCell>
+                    {/* Lưu ý: Liên kết từ Hồ sơ không gắn ?from=search nên không ghi nhận thêm lượt tra cứu vào lịch sử */}
                     <Link
                       href={`/word/${encodeURIComponent(word.headword)}`}
                       className="font-heading break-all underline-offset-4 hover:underline"
@@ -136,9 +155,10 @@ export default async function ProfilePage() {
                         <SquarePen />
                         Sửa
                       </Link>
+                      {/* Nút xóa từ kèm hộp thoại xác nhận */}
                       <ConfirmAction
-                        action={deleteWordAction}
-                        fields={{ id: word.id }}
+                        action={deleteWordAction.bind(null, word.id)}
+                        variant="destructive"
                         title={`Xóa từ “${word.headword}”?`}
                         description="Từ này sẽ bị xóa cùng bản dịch, giải nghĩa và các lượt lưu liên quan. Không thể hoàn tác."
                         confirmLabel="Xóa từ"
@@ -156,6 +176,7 @@ export default async function ProfilePage() {
         )}
       </section>
 
+      {/* Mục 2: Danh sách các báo cáo lỗi nghĩa mà người dùng đã gửi */}
       <section aria-labelledby="my-reports" className="flex flex-col gap-4">
         <h2 id="my-reports" className="text-2xl">
           Báo cáo của tôi

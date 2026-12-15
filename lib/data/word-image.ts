@@ -1,34 +1,59 @@
-// Lấy ảnh minh họa của từ từ Wikipedia
+/**
+ * @summary Tự động lấy ảnh minh họa cho từ vựng từ Wikipedia REST API và lưu cache vào PostgreSQL.
+ * @purpose Hiển thị hình ảnh minh họa sinh động cho từ vựng mà không phải gọi lại API Wikipedia ở những lần xem sau.
+ * @role Server Data Query
+ * @usedIn app/word/[headword]/page.tsx, components/words/word-of-the-day.tsx
+ * @flow Kiểm tra cờ image_checked -> Nếu chưa kiểm tra thì gọi API Wikipedia (timeout 4 giây) -> Nếu có kết quả dứt khoát (có ảnh hoặc 404/không có ảnh) thì UPDATE bảng words để lần sau dùng luôn; nếu lỗi mạng tạm thời thì bỏ qua để lần sau thử lại.
+ */
+
+// "server-only": Chỉ chạy trên máy chủ.
 import "server-only";
+// sql: Kết nối PostgreSQL dạng parameterized query chống SQL injection.
 import { sql } from "@/lib/db/postgres";
+// Word: Kiểu dữ liệu của một từ vựng trong bảng words.
 import type { Word } from "@/lib/definitions";
 
-// wikipediaThumbnail: lấy ảnh đại diện từ Wikipedia
-// trả về địa chỉ ảnh, null nếu Wikipedia không có ảnh, undefined nếu lỗi tạm thời (lần sau thử lại)
+// wikipediaThumbnail: Gọi API tóm tắt của Wikipedia để lấy URL ảnh đại diện (thumbnail).
+// Giá trị trả về có 3 trạng thái:
+// - string: URL ảnh tìm được
+// - null: Wikipedia chắc chắn không có ảnh (404 hoặc không phải bài viết chuẩn) -> đánh dấu đã kiểm tra
+// - undefined: Lỗi mạng hoặc quá thời gian -> chưa đánh dấu để lần sau thử lại
 async function wikipediaThumbnail(headword: string): Promise<string | null | undefined> {
   try {
     const res = await fetch(
-      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(headword)}`, // địa chỉ API tóm tắt của Wikipedia
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(headword)}`,
       {
-        headers: { "User-Agent": "Lexbrick/1.0", Accept: "application/json" }, // Wikipedia yêu cầu khai báo User-Agent
-        signal: AbortSignal.timeout(4000), // chờ tối đa 4 giây
-        cache: "no-store", // không lưu đệm kết quả
+        // Wikipedia yêu cầu khai báo User-Agent hợp lệ khi gọi API.
+        headers: { "User-Agent": "Lexbrick/1.0", Accept: "application/json" },
+        // Đặt giới hạn chờ tối đa 4 giây để không làm chậm trang nếu Wikipedia phản hồi lâu.
+        signal: AbortSignal.timeout(4000),
+        // Không dùng cache HTTP của Next.js vì kết quả sẽ được lưu trực tiếp vào PostgreSQL.
+        cache: "no-store",
       },
     );
-    if (res.status === 404) return null; // không có trang này
-    if (!res.ok) return undefined; // lỗi khác thì thử lại lần sau
-    const data = await res.json(); // đọc kết quả JSON
-    return data.type === "standard" ? (data.thumbnail?.source ?? null) : null; // chỉ nhận trang bài viết thường
+    // 404 nghĩa là không có bài viết Wikipedia cho từ này.
+    if (res.status === 404) return null;
+    // Các lỗi HTTP khác (500, 429...) coi là lỗi tạm thời, trả undefined để lần sau thử lại.
+    if (!res.ok) return undefined;
+    const data = await res.json();
+    // Chỉ lấy ảnh nếu bài viết là loại "standard" (tránh trang định hướng disambiguation).
+    return data.type === "standard" ? (data.thumbnail?.source ?? null) : null;
   } catch {
-    return undefined; // mất mạng hoặc quá thời gian thì thử lại lần sau
+    // Mất mạng hoặc hết thời gian 4 giây -> trả undefined để lần sau thử lại.
+    return undefined;
   }
 }
 
-// ensureImage: nếu từ chưa kiểm tra ảnh thì hỏi Wikipedia và lưu kết quả
+// ensureImage: Đảm bảo từ đã được kiểm tra ảnh; nếu chưa thì hỏi Wikipedia và lưu kết quả vào DB.
 export async function ensureImage(word: Word): Promise<Word> {
-  if (word.image_checked) return word; // đã kiểm tra rồi
-  const url = await wikipediaThumbnail(word.headword); // hỏi Wikipedia
-  if (url === undefined) return word; // lỗi tạm thời, chưa đánh dấu đã kiểm tra
-  await sql`UPDATE words SET image_url = ${url}, image_checked = TRUE WHERE id = ${word.id}`; // lưu kết quả
-  return { ...word, image_url: url, image_checked: true }; // trả từ với thông tin ảnh mới
+  // Nếu đã kiểm tra trước đó rồi thì trả về luôn, không gọi API nữa.
+  if (word.image_checked) return word;
+  // Hỏi Wikipedia lấy URL ảnh.
+  const url = await wikipediaThumbnail(word.headword);
+  // Nếu lỗi tạm thời (undefined), trả về từ hiện tại và giữ image_checked = false.
+  if (url === undefined) return word;
+  // Lưu URL ảnh (hoặc null) và bật cờ image_checked = TRUE vào bảng words.
+  await sql`UPDATE words SET image_url = ${url}, image_checked = TRUE WHERE id = ${word.id}`;
+  // Trả về bản sao mới của word đã cập nhật thông tin ảnh.
+  return { ...word, image_url: url, image_checked: true };
 }

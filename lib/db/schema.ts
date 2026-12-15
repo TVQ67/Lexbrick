@@ -1,4 +1,12 @@
-// tạo 15 bảng; "IF NOT EXISTS" giúp chạy lại nhiều lần không lỗi và không nhân đôi dữ liệu
+/**
+ * @summary Định nghĩa lược đồ (Schema) toàn bộ 16 bảng PostgreSQL và dữ liệu danh mục mặc định của Lexbrick.
+ * @purpose Cho phép khởi tạo cấu trúc cơ sở dữ liệu hoàn chỉnh chỉ bằng một lần gọi route `/seed` mà không cần file `seed.sql` rời.
+ * @role Schema (SQL DDL + Lookup Data)
+ * @usedIn app/seed/route.ts
+ * @flow Tạo 4 bảng xác thực cho Better Auth (`user`, `session`, `account`, `verification`) -> Tạo 12 bảng nghiệp vụ từ điển (từ loại, loại quan hệ, từ vựng, phiên âm, nghĩa, ví dụ, đã lưu, lịch sử, từ của ngày, báo lỗi) kèm các chỉ mục (index) và ràng buộc khóa ngoại -> Nạp dữ liệu danh mục gốc.
+ */
+
+// Chuỗi lệnh SQL tạo các bảng và chỉ mục; dùng "IF NOT EXISTS" và "ON CONFLICT DO NOTHING" để có thể chạy lại nhiều lần an toàn mà không bị lỗi hoặc trùng lặp
 export const createTablesSql = `
 -- 4 bảng của Better Auth (cột viết hoa chữ cái đầu từ thứ hai nên phải đặt trong ngoặc kép)
 CREATE TABLE IF NOT EXISTS "user" (

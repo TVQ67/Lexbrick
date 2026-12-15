@@ -1,7 +1,7 @@
 # Lexbrick – Từ điển Anh–Việt (Next.js)
 
 Từ điển Anh–Việt xây bằng **Next.js App Router (TypeScript)**, **Neon PostgreSQL** (dữ liệu người dùng) và
-**SQLite đóng gói sẵn** (`data/dictionary_en_vi.db`, chỉ đọc). Giao diện [neobrutalism.dev](https://www.neobrutalism.dev) tông cyan, tiếng Việt.
+**SQLite đóng gói sẵn** (`dictionary_en_vi.db`, chỉ đọc). Giao diện [neobrutalism.dev](https://www.neobrutalism.dev) tông cyan, tiếng Việt.
 
 **Tính năng:** tra từ Anh → Việt có gợi ý khi gõ và gợi ý khi gõ sai chính tả, tìm Việt → Anh (gõ tiếng Việt có dấu),
 nghe phát âm, ảnh minh họa từ Wikipedia, Từ của ngày, đăng ký / đăng nhập, quên mật khẩu qua email, lưu từ và xuất CSV,
@@ -26,7 +26,7 @@ lexbrick/
 │  ├─ api/suggest, api/auth      gợi ý từ khi gõ; Better Auth
 │  └─ seed/route.ts              /seed: tạo bảng + dữ liệu mẫu cho Neon (cần SEED_SECRET)
 ├─ components/
-│  ├─ ui/                        thành phần chép nguyên từ neobrutalism.dev (button, card, sidebar, ...)
+│  ├─ ui/                        thành phần neobrutalism.dev (button, card, dialog, sidebar, ...), đã chỉnh màu ngữ nghĩa và focus
 │  ├─ layout/                    thanh bên, thanh trên điện thoại, chân trang, logo
 │  ├─ words/  auth/  saved/  history/  profile/  reports/  admin/   thành phần riêng của từng tính năng
 │  ├─ shared/                    bảng tìm kiếm, phân trang, hộp thoại xác nhận dùng chung
@@ -36,10 +36,8 @@ lexbrick/
 │  ├─ data/                      câu truy vấn SQL, mỗi tệp một nhóm (words, saved, history, users, reports, admin, ...)
 │  ├─ actions/                   Server Action, mỗi tệp một nhóm (auth, words, saved, history, reports, admin)
 │  ├─ auth.ts  session.ts  email.ts       Better Auth, người dùng hiện tại, gửi email
-│  └─ definitions.ts  utils.ts  forms.ts  format.ts  ...   kiểu dữ liệu và hàm nhỏ dùng chung
-├─ hooks/use-mobile.ts           hook của thanh bên (chép từ neobrutalism.dev)
-├─ data/dictionary_en_vi.db      từ điển SQLite (tải ở Bước 1, ~45 MB)
-├─ types/                        khai báo kiểu cho thư viện không có sẵn kiểu
+│  └─ definitions.ts  utils.ts   kiểu dữ liệu; hàm nhỏ dùng chung (cn, định dạng ngày/số, từ khóa, phân trang, URL)
+├─ dictionary_en_vi.db           từ điển SQLite (tải ở Bước 1, ~45 MB)
 ├─ proxy.ts                      chặn trang cần đăng nhập
 ├─ next.config.ts                đóng gói .db vào đúng 4 route (`/`, `/word`, `/api/suggest`, `/search`)
 ├─ components.json               cấu hình shadcn/ui để thêm thành phần: `npx shadcn@latest add https://neobrutalism.dev/r/<tên>.json`
@@ -47,8 +45,8 @@ lexbrick/
 ```
 
 **Lệnh thường dùng:** `npm run dev` (chạy thử), `npm run lint` (ESLint), `npm run typecheck` (kiểm tra kiểu), `npm run format` (Prettier),
-`npm run build` (bản triển khai). Hai thư mục `components/ui` và `hooks/use-mobile.ts` là mã chép nguyên từ neobrutalism.dev nên được
-loại khỏi ESLint và Prettier để còn đối chiếu với bản gốc.
+`npm run build` (bản triển khai). Thư mục `components/ui` xuất phát từ neobrutalism.dev (đã chỉnh thêm màu ngữ nghĩa, focus của ô nhập, `Dialog`) nên vẫn được
+loại khỏi ESLint và Prettier.
 
 ## Yêu cầu
 
@@ -61,18 +59,18 @@ loại khỏi ESLint và Prettier để còn đối chiếu với bản gốc.
 ## Bước 1. Tải `dictionary_en_vi.db`
 
 Tệp nằm ngay thư mục gốc của kho `skypediacode/english-vietnamese-dictionary` (~45 MB, ~106 nghìn từ tiếng Anh).
-Đặt nó vào thư mục **`data/`** (cùng cấp với `package.json`) và giữ nguyên tên `dictionary_en_vi.db`.
+Đặt nó ngay thư mục gốc, cùng cấp với `package.json`, và giữ nguyên tên `dictionary_en_vi.db`.
 
 **Linux / macOS / Git Bash:**
 
 ```bash
-curl -L -o data/dictionary_en_vi.db https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db
+curl -L -o dictionary_en_vi.db https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db
 ```
 
 **Windows PowerShell:**
 
 ```powershell
-Invoke-WebRequest -Uri "https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db" -OutFile "data/dictionary_en_vi.db"
+Invoke-WebRequest -Uri "https://github.com/skypediacode/english-vietnamese-dictionary/raw/main/dictionary_en_vi.db" -OutFile "dictionary_en_vi.db"
 ```
 
 **Hoặc bằng trình duyệt:** mở trang kho trên GitHub, bấm vào `dictionary_en_vi.db`, chọn _Download raw file_.
@@ -80,9 +78,9 @@ Invoke-WebRequest -Uri "https://github.com/skypediacode/english-vietnamese-dicti
 **Kiểm tra (không bắt buộc):**
 
 ```bash
-ls -l data/dictionary_en_vi.db                      # khoảng 45 MB; nếu chỉ vài KB là bạn đã tải nhầm trang HTML
-sqlite3 data/dictionary_en_vi.db ".tables"          # definitions  pronunciations  word_definitions  words
-sqlite3 data/dictionary_en_vi.db "SELECT COUNT(*) FROM words WHERE lang_code = 'en';"
+ls -l dictionary_en_vi.db                      # khoảng 45 MB; nếu chỉ vài KB là bạn đã tải nhầm trang HTML
+sqlite3 dictionary_en_vi.db ".tables"          # definitions  pronunciations  word_definitions  words
+sqlite3 dictionary_en_vi.db "SELECT COUNT(*) FROM words WHERE lang_code = 'en';"
 ```
 
 > **Giấy phép:** dữ liệu theo **CC BY-SA 4.0** (Skypedia, dựa trên MinhQND Dictionary, Wiktionary…).
@@ -153,7 +151,7 @@ npm run build && npm run start
 
 ## Bước 4. Triển khai lên Vercel (gói Hobby)
 
-1. **Đưa mã lên GitHub** (nhớ có `data/dictionary_en_vi.db`; tệp ~45 MB, dưới giới hạn 100 MB của GitHub).
+1. **Đưa mã lên GitHub** (nhớ có `dictionary_en_vi.db`; tệp ~45 MB, dưới giới hạn 100 MB của GitHub).
    Tệp `.env.local` đã nằm trong `.gitignore`, **không** được commit.
 
    ```bash
@@ -199,7 +197,7 @@ npm run build && npm run start
 
 | Triệu chứng                                                  | Nguyên nhân và cách sửa                                                                                                                                                                         |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SqliteError: unable to open database file`                  | Thiếu `data/dictionary_en_vi.db`, hoặc tên sai. Làm lại Bước 1 rồi commit / deploy lại.                                                                                                         |
+| `SqliteError: unable to open database file`                  | Thiếu `dictionary_en_vi.db`, hoặc tên sai. Làm lại Bước 1 rồi commit / deploy lại.                                                                                                         |
 | `relation "words" does not exist`                            | Chưa gọi `/seed` (Bước 3), hoặc chạy trên nhầm cơ sở dữ liệu.                                                                                                                                   |
 | `Thiếu biến môi trường AUTH_SECRET`                          | Chưa đặt `AUTH_SECRET` trong `.env.local` (máy) hoặc Environment Variables (Vercel).                                                                                                            |
 | Lỗi kết nối: `connection refused` / `SSL`                    | `POSTGRES_URL` sai hoặc thiếu `?sslmode=require`. Sao chép lại từ Neon.                                                                                                                         |
@@ -222,7 +220,7 @@ npm run build && npm run start
 
 | Chương trong khóa học   | Phần tương ứng trong Lexbrick                                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Thư mục, CSS, phông chữ | `app/layout.tsx`, `app/globals.css`, `lib/fonts.ts`                                                                               |
+| Thư mục, CSS, phông chữ | `app/layout.tsx` (cả phông chữ), `app/globals.css`                                                                                |
 | Tạo layout và trang     | `app/layout.tsx` (thanh bên + nội dung), `components/layout/app-sidebar.tsx`, `nav-links.tsx`                                     |
 | Chuyển trang            | `Link`, `usePathname` trong `components/layout/nav-links.tsx`; `proxy.ts`                                                         |
 | Cơ sở dữ liệu           | Neon PostgreSQL, `app/seed/route.ts` (giống `/seed` của khóa học), `lib/db/postgres.ts`                                           |

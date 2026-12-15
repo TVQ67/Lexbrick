@@ -1,6 +1,5 @@
 "use client"
 
-import { useIsMobile } from "@/hooks/use-mobile"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, VariantProps } from "class-variance-authority"
@@ -53,6 +52,24 @@ function useSidebar() {
   }
 
   return context
+}
+
+// Màn hình nhỏ hơn 768px (breakpoint "md" của Tailwind) được coi là di động
+const MOBILE_QUERY = "(max-width: 767px)"
+
+function subscribeMobile(onChange: () => void) {
+  const mql = window.matchMedia(MOBILE_QUERY)
+  mql.addEventListener("change", onChange)
+  return () => mql.removeEventListener("change", onChange)
+}
+
+// useIsMobile: đọc trực tiếp matchMedia bằng useSyncExternalStore (không cần state + effect); phía server luôn trả về false
+function useIsMobile() {
+  return React.useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false,
+  )
 }
 
 function SidebarProvider({
@@ -344,7 +361,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-header"
       data-sidebar="header"
       className={cn(
-        "flex flex-col gap-2 p-2 border-b-2 border-b-border",
+        "flex flex-col gap-2 p-2",
         className,
       )}
       {...props}
@@ -358,7 +375,7 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-footer"
       data-sidebar="footer"
       className={cn(
-        "flex flex-col gap-2 p-2 border-t-2 border-t-border",
+        "flex flex-col gap-2 p-2 ",
         className,
       )}
       {...props}
@@ -386,7 +403,7 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-group"
       data-sidebar="group"
       className={cn(
-        "relative flex w-full min-w-0 flex-col p-2 border-b-2 border-b-border last:border-b-0",
+        "relative flex w-full min-w-0 flex-col p-2  last:border-b-0",
         className,
       )}
       {...props}

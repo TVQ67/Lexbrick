@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 
 import * as React from "react"
@@ -11,7 +12,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
     <nav
       data-slot="pagination"
       role="navigation"
-      aria-label="pagination"
+      aria-label="Phân trang"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
     />
@@ -42,12 +43,13 @@ function PaginationLink({
   isActive,
   size = "icon",
   ...props
-}: React.ComponentProps<"a"> & {
+}: React.ComponentProps<typeof Link> & {
   isActive?: boolean
   size?: "default" | "sm" | "lg" | "icon"
 }) {
+  // Dùng Link của Next để chuyển trang không tải lại; truyền aria-disabled để làm mờ và chặn bấm (vd nút Trước ở trang 1)
   return (
-    <a
+    <Link
       data-slot="pagination-link"
       aria-current={isActive ? "page" : undefined}
       className={cn(
@@ -55,7 +57,7 @@ function PaginationLink({
           variant: "noShadow",
           size,
         }),
-        "bg-background text-foreground",
+        "bg-secondary-background text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50",
         isActive && "bg-main text-main-foreground",
         className,
       )}
@@ -71,13 +73,13 @@ function PaginationPrevious({
   return (
     <PaginationLink
       data-slot="pagination-previous"
-      aria-label="Go to previous page"
+      aria-label="Trang trước"
       size="default"
       className={cn("gap-1 pl-2.5", className)}
       {...props}
     >
       <ChevronLeft className="size-4" />
-      <span>Previous</span>
+      <span>Trước</span>
     </PaginationLink>
   )
 }
@@ -89,12 +91,12 @@ function PaginationNext({
   return (
     <PaginationLink
       data-slot="pagination-next"
-      aria-label="Go to next page"
+      aria-label="Trang sau"
       size="default"
       className={cn("gap-1 pr-2.5", className)}
       {...props}
     >
-      <span>Next</span>
+      <span>Sau</span>
       <ChevronRight className="size-4" />
     </PaginationLink>
   )
@@ -112,7 +114,7 @@ function PaginationEllipsis({
       {...props}
     >
       <MoreHorizontal className="size-4" />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">Các trang khác</span>
     </span>
   )
 }

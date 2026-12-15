@@ -5,7 +5,7 @@ import nextTypescript from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTypescript,
-  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "components/ui/**", "hooks/use-mobile.ts"]),
+  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", "components/ui/**"]),
 ]);
 
 export default eslintConfig;

@@ -2,9 +2,9 @@
 import type { NextConfig } from "next";
 
 // Danh sách tệp cần đóng gói cùng hàm chạy trên Vercel: chỉ có tệp từ điển SQLite
-const dictionary = ["./data/dictionary_en_vi.db"];
+const dictionary = ["./dictionary_en_vi.db"];
 
-// Tệp data/dictionary_en_vi.db (~45 MB) chỉ được đóng gói vào 4 route cần tra từ điển:
+// Tệp dictionary_en_vi.db (~45 MB, nằm ở thư mục gốc) chỉ được đóng gói vào 4 route cần tra từ điển:
 // - "/word/[headword]", "/api/suggest" và "/search": khai báo ở đây (dấu [ ] của route động phải escape thành \\[ \\]);
 // - "/" (Từ của ngày): khai báo trong app/page.tsx (DICTIONARY_FILE), vì khóa "/" ở đây sẽ khớp MỌI route;
 // - lib/db/dictionary.ts có chú thích turbopackIgnore để Next không tự đóng gói tệp vào các route còn lại.

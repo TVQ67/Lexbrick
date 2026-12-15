@@ -1,106 +1,122 @@
-// Chép một từ từ từ điển SQLite sang PostgreSQL ngay lần đầu có người tra
+/**
+ * @summary Tìm từ trong PostgreSQL; nếu chưa có thì tự động nhập (import) từ đó từ kho từ điển SQLite sang PostgreSQL ngay lần tra đầu tiên.
+ * @purpose Giúp CSDL PostgreSQL gọn nhẹ (chỉ chứa từ thực sự có người tra), đồng thời vẫn tra được hàng chục nghìn từ từ SQLite.
+ * @role Server Data Query
+ * @usedIn app/word/[headword]/page.tsx, components/words/word-of-the-day.tsx
+ * @flow Kiểm tra từ trong PostgreSQL (findVisible) -> Nếu chưa có, mở SQLite tìm từ + phiên âm + nghĩa + ví dụ -> Chạy transaction PostgreSQL chép dữ liệu (ON CONFLICT DO NOTHING) -> Tìm lại từ PostgreSQL và trả về. Toàn bộ bọc trong React.cache() để tránh chạy trùng trong cùng một request.
+ */
+
+// "server-only": Chỉ chạy trên máy chủ vì cần truy cập cả SQLite lẫn PostgreSQL.
 import "server-only";
-// cache: trong cùng một yêu cầu, hàm chỉ chạy một lần dù được gọi nhiều chỗ
+// cache (React.cache): Ghi nhớ kết quả hàm trong phạm vi 1 lần tải trang (request), giúp generateMetadata và Page gọi cùng hàm mà chỉ chạy DB 1 lần.
 import { cache } from "react";
+// getDictionary: Mở kết nối chỉ đọc tới file từ điển SQLite (dictionary_en_vi.db).
 import { getDictionary } from "@/lib/db/dictionary";
+// sql: Kết nối PostgreSQL dùng chung.
 import { sql } from "@/lib/db/postgres";
+// Các kiểu dữ liệu hàng trong SQLite và kiểu Word trong PostgreSQL.
 import type { DictDefinitionRow, DictPronunciationRow, DictWordRow, Word } from "@/lib/definitions";
+// findVisible: Tìm từ nhìn thấy được trong PostgreSQL; listPos: Lấy bảng ánh xạ từ loại.
 import { findVisible, listPos } from "./words";
 
-// posNames: cột pos trong dictionary_en_vi.db dùng mã một chữ cái hoặc nhãn viết tắt, bảng này đổi sang tên đầy đủ
-// mã không có trong bảng (idiom, name, ...) sẽ được xếp vào từ loại "other"
+// posNames: Bảng ánh xạ mã viết tắt của từ loại trong SQLite (như "n", "v", "adj") sang tên tiếng Anh chuẩn trong bảng parts_of_speech của PostgreSQL.
+// Những mã không nằm trong bảng này (như idiom, name...) sẽ được xếp vào nhóm "other".
 const posNames: Record<string, string> = {
-  n: "noun", // danh từ
-  v: "verb", // động từ
-  a: "adjective", // tính từ
-  d: "adverb", // trạng từ
-  c: "conjunction", // liên từ
-  p: "pronoun", // đại từ
-  e: "preposition", // giới từ
-  o: "interjection", // thán từ
-  x: "determiner", // hạn định từ
-  adj: "adjective", // viết tắt của tính từ
-  adv: "adverb", // viết tắt của trạng từ
-  pron: "pronoun", // viết tắt của đại từ
-  prep: "preposition", // viết tắt của giới từ
-  conj: "conjunction", // viết tắt của liên từ
-  interj: "interjection", // viết tắt của thán từ
-  det: "determiner", // viết tắt của hạn định từ
+  n: "noun",
+  v: "verb",
+  a: "adjective",
+  d: "adverb",
+  c: "conjunction",
+  p: "pronoun",
+  e: "preposition",
+  o: "interjection",
+  x: "determiner",
+  adj: "adjective",
+  adv: "adverb",
+  pron: "pronoun",
+  prep: "preposition",
+  conj: "conjunction",
+  interj: "interjection",
+  det: "determiner",
 };
 
-// importFromSqlite: chép một từ từ dictionary_en_vi.db (chỉ đọc) vào PostgreSQL; bỏ qua nếu từ đã được chép
+// importFromSqlite: Chép một từ cùng phiên âm, nghĩa và ví dụ từ SQLite sang PostgreSQL (nếu chưa có ai chép trước).
 async function importFromSqlite(headword: string): Promise<void> {
-  const dict = getDictionary(); // mở từ điển SQLite
-  // tìm từ tiếng Anh, không phân biệt hoa thường
+  const dict = getDictionary();
+  // Tìm từ tiếng Anh trong SQLite (không phân biệt hoa thường).
   const entry = dict
     .prepare("SELECT id, word FROM words WHERE LOWER(word) = LOWER(?) AND lang_code = 'en' LIMIT 1")
     .get(headword) as DictWordRow | undefined;
-  if (!entry) return; // từ điển không có từ này
+  // Nếu từ điển SQLite cũng không có từ này thì dừng.
+  if (!entry) return;
 
-  // lấy tối đa 3 phiên âm
+  // Lấy tối đa 3 phiên âm IPA của từ trong SQLite.
   const prons = dict
     .prepare("SELECT ipa, region FROM pronunciations WHERE word_id = ? LIMIT 3")
     .all(entry.id) as DictPronunciationRow[];
-  // lấy mọi nghĩa kèm ví dụ
+  // Lấy toàn bộ nghĩa và câu ví dụ đi kèm từ SQLite.
   const meanings = dict
     .prepare(
       "SELECT d.pos, d.definition, wd.example FROM word_definitions wd JOIN definitions d ON d.id = wd.definition_id WHERE wd.word_id = ?",
     )
     .all(entry.id) as DictDefinitionRow[];
-  if (meanings.length === 0) return; // từ không có nghĩa nào thì không chép
+  // Nếu từ không có nghĩa nào thì không chép sang PostgreSQL.
+  if (meanings.length === 0) return;
 
-  const posList = await listPos(); // danh sách từ loại trong PostgreSQL
-  const otherId = posList.find((p) => p.name_en === "other")!.id; // mã của từ loại "other"
-  // posIdOf: đổi mã pos của từ điển sang mã từ loại trong PostgreSQL
+  // Lấy danh sách từ loại từ PostgreSQL và tìm sẵn ID của loại "other" làm giá trị dự phòng.
+  const posList = await listPos();
+  const otherId = posList.find((p) => p.name_en === "other")!.id;
+  // posIdOf: Chuyển mã từ loại từ SQLite sang pos_id tương ứng trong PostgreSQL.
   const posIdOf = (code: string | null) => {
-    const key = (code ?? "").toLowerCase().trim(); // chữ thường, bỏ khoảng trắng
-    const fullName = posNames[key] ?? key; // đổi mã viết tắt sang tên đầy đủ nếu có
+    const key = (code ?? "").toLowerCase().trim();
+    const fullName = posNames[key] ?? key;
     const found = posList.find((p) => p.name_en === fullName || p.name_vi.toLowerCase() === fullName);
-    return found?.id ?? otherId; // không khớp thì dùng "other"
+    return found?.id ?? otherId;
   };
-  // nghĩa ngắn: lấy tối đa 3 nghĩa khác nhau, mỗi nghĩa cắt còn 255 ký tự
+  // Rút ra tối đa 3 nghĩa ngắn khác nhau (cắt tối đa 255 ký tự) để lưu vào bảng translations.
   const shortMeanings = [...new Set(meanings.map((m) => m.definition.trim()).filter(Boolean))]
     .slice(0, 3)
     .map((text) => text.slice(0, 255));
 
-  // sql.begin: các lệnh INSERT bên dưới chạy trong một giao dịch, lỗi giữa chừng thì hủy hết
+  // Chạy toàn bộ quá trình chép trong 1 transaction PostgreSQL: nếu lỗi giữa chừng sẽ tự động hủy hết (rollback).
   await sql.begin(async (tx) => {
-    // thêm từ chung (created_by NULL); nếu đã có người chép trước thì RETURNING không trả dòng nào
+    // Chèn từ chung (created_by = NULL).
+    // ON CONFLICT DO NOTHING: Nếu có 2 người tra cùng 1 từ mới cùng lúc, người đến sau sẽ bỏ qua an toàn mà không bị lỗi trùng khóa; khi đó RETURNING không trả về dòng nào.
     const [word] = await tx<{ id: number }[]>`
       INSERT INTO words (headword, created_by) VALUES (${headword}, NULL)
       ON CONFLICT DO NOTHING RETURNING id`;
-    if (!word) return; // đã có từ này rồi nên không chép nữa
+    // Nếu không có dòng nào trả về nghĩa là từ đã được người khác chép xong ngay trước đó -> dừng luôn.
+    if (!word) return;
 
-    // các dòng phiên âm cần thêm
+    // Chuẩn bị dữ liệu phiên âm (bỏ dòng trống, cắt đúng độ dài cột DB) rồi chèn vào bảng pronunciations.
     const pronRows = prons
-      .filter((p) => p.ipa) // bỏ dòng không có ký hiệu IPA
+      .filter((p) => p.ipa)
       .map((p) => ({
-        word_id: word.id, // thuộc từ vừa thêm
-        ipa: p.ipa!.slice(0, 100), // cắt còn 100 ký tự
-        region: p.region ? p.region.slice(0, 30) : null, // vùng, cắt còn 30 ký tự
+        word_id: word.id,
+        ipa: p.ipa!.slice(0, 100),
+        region: p.region ? p.region.slice(0, 30) : null,
       }));
     if (pronRows.length > 0) {
       await tx`INSERT INTO pronunciations ${tx(pronRows, "word_id", "ipa", "region")}`;
     }
 
-    // thêm các nghĩa ngắn
+    // Chèn các nghĩa ngắn vào bảng translations.
     if (shortMeanings.length > 0) {
       const rows = shortMeanings.map((translation) => ({ word_id: word.id, translation }));
       await tx`INSERT INTO translations ${tx(rows, "word_id", "translation")}`;
     }
 
-    // các dòng nghĩa đầy đủ cần thêm
+    // Chèn toàn bộ giải nghĩa vào bảng definitions và lấy lại danh sách id vừa tạo (theo đúng thứ tự).
     const defRows = meanings.map((m) => ({
-      word_id: word.id, // thuộc từ vừa thêm
-      pos_id: posIdOf(m.pos), // mã từ loại
-      definition_en: null, // từ điển gốc không có nghĩa tiếng Anh
-      definition_vi: m.definition, // nghĩa tiếng Việt
+      word_id: word.id,
+      pos_id: posIdOf(m.pos),
+      definition_en: null,
+      definition_vi: m.definition,
     }));
-    // RETURNING id trả về mã các nghĩa theo đúng thứ tự thêm vào
     const defs = await tx<{ id: number }[]>`
       INSERT INTO definitions ${tx(defRows, "word_id", "pos_id", "definition_en", "definition_vi")} RETURNING id`;
 
-    // mỗi nghĩa có tối đa một ví dụ; i là thứ tự của nghĩa trong danh sách
+    // Gắn câu ví dụ (nếu có) vào đúng definition_id tương ứng rồi chèn vào bảng examples.
     const exampleRows = meanings.flatMap((m, i) =>
       m.example ? [{ definition_id: defs[i].id, sentence_en: m.example.slice(0, 500), sentence_vi: null }] : [],
     );
@@ -110,11 +126,14 @@ async function importFromSqlite(headword: string): Promise<void> {
   });
 }
 
-// findOrImportWord: tìm từ trong PostgreSQL trước, chưa có thì chép từ SQLite rồi tìm lại
-// bọc cache để generateMetadata và trang dùng chung một lần tra trong cùng yêu cầu
+// findOrImportWord: Hàm chính dùng khi mở trang chi tiết từ.
+// Bọc trong React.cache() để nếu cả generateMetadata và component trang cùng gọi với (headword, uid) giống nhau thì chỉ thực thi 1 lần duy nhất.
 export const findOrImportWord = cache(async (headword: string, uid: number): Promise<Word | null> => {
-  const existing = await findVisible(headword, uid); // thử tìm trước
-  if (existing) return existing; // có rồi thì trả luôn
-  await importFromSqlite(headword); // chưa có thì chép từ từ điển
-  return findVisible(headword, uid); // tìm lại sau khi chép
+  // Bước 1: Tìm trong PostgreSQL trước (ưu tiên từ của user hoặc từ chung đã nhập).
+  const existing = await findVisible(headword, uid);
+  if (existing) return existing;
+  // Bước 2: Chưa có trong PostgreSQL -> thử nhập từ kho SQLite sang PostgreSQL.
+  await importFromSqlite(headword);
+  // Bước 3: Tìm lại từ PostgreSQL sau khi nhập và trả về (hoặc null nếu SQLite cũng không có).
+  return findVisible(headword, uid);
 });
