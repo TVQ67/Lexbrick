@@ -34,7 +34,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   <Link
                     href={`/word/${encodeURIComponent(result.word)}?from=search`}
                     prefetch={false}
-                    className="text-xl font-heading break-words hover:underline"
+                    className="text-xl font-heading wrap-break-word hover:underline"
                   >
                     {result.word}
                   </Link>
