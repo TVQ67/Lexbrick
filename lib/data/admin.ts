@@ -1,24 +1,15 @@
 import "server-only";
-
 import { sql } from "@/lib/db/postgres";
-
 import { vietnamToday } from "@/lib/utils";
-
 import type { DashboardStats } from "@/lib/definitions";
 
 import { getWordOfTheDay } from "./words";
 
-// Edit these inclusive Vietnam-local dates to change the dashboard reporting period.
-export const date_range = {
-  startDate: "2026-12-11",
-  endDate: "2026-12-15",
-} as const;
-
 export async function getDashboardStats(): Promise<DashboardStats> {
-  const { startDate, endDate } = date_range;
+  const startDate = "2026-12-11";
+  const endDate= "2026-12-15";
   const [users, searchesTotal, searchesFound, saved, memberWords, days, topWords, topUsers, recent, todayWord] =
     await Promise.all([
-
       sql<{ c: number }[]>`
         SELECT COUNT(*)::int AS c FROM "user"
         WHERE "createdAt" >= ((${startDate}::date)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
