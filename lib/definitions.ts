@@ -76,8 +76,6 @@ export interface HistoryItem {
 
 export interface DashboardStats {
   users: number;
-  newUsers: number;
-  searchesToday: number;
   searchesTotal: number;
   searchesFound: number;
   saved: number;
