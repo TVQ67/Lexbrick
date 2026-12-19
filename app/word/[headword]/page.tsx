@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { after } from "next/server";
 
 import { PanelSkeleton } from "@/components/skeletons/panel-skeleton";
 
@@ -73,7 +74,7 @@ export default async function WordPage({ params, searchParams }: WordPageProps) 
   const word = headword ? await findOrImportWord(headword, uid) : null;
 
   if (from === "search" && headword) {
-    await logSearch(user?.id ?? null, headword, word?.id ?? null);
+    after(() => logSearch(user?.id ?? null, headword, word?.id ?? null));
   }
 
   if (!word) {

@@ -2,8 +2,8 @@ import path from "node:path";
 
 import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Plus } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { WotdSkeleton } from "@/components/skeletons/wotd-skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,23 +19,17 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-12">
-      <section className="grid items-center gap-8 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
-          <h1 className="text-5xl leading-[1.05] tracking-tight sm:text-6xl">
-            Tra từ nhanh.
-            <br />
-            <mark className="mt-2 inline-block rounded-base border-2 border-border bg-main px-3 py-1 text-main-foreground">
-              Nhớ từ lâu.
-            </mark>
-          </h1>
-          <p className="max-w-[46ch] text-lg">Từ điển Anh–Việt có phiên âm, ví dụ song ngữ và ảnh minh hoạ cho từng từ.</p>
+      <section className="flex min-w-0 flex-col gap-5 lg:items-center lg:text-center">
+        <Link href="/" aria-label="Lexbrick - Trang chủ" className="w-fit lg:mx-auto">
+          <BrandLogo className="gap-4 [&>svg]:size-16" textClassName="text-4xl" />
+        </Link>
+        <h1 className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 text-4xl leading-[1.05] tracking-tight sm:text-5xl lg:flex-nowrap lg:justify-center xl:text-6xl">
+          <span className="whitespace-nowrap">Tra từ nhanh.</span>
+          <mark className="inline-block whitespace-nowrap rounded-base border-2 border-border bg-main px-3 py-1 text-main-foreground">Nhớ từ lâu.</mark>
+        </h1>
+        <p className="max-w-[66ch] text-lg lg:mx-auto">Từ điển Anh–Việt có phiên âm, ví dụ song ngữ và ảnh minh hoạ cho từng từ.</p>
 
-          <SearchBox variant="hero" className="w-full max-w-[640px]" />
-        </div>
-
-        <div className="hidden justify-center lg:col-span-4 lg:flex">
-          <Image src="/icon.svg" width={240} height={240} alt="Lexbrick" />
-        </div>
+        <SearchBox variant="hero" className="w-full max-w-[640px] lg:mx-auto" />
       </section>
 
       <section aria-label="Từ của ngày">

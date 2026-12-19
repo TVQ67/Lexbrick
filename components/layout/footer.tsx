@@ -25,7 +25,7 @@ const sourceCard =
 export function Footer() {
   return (
     <footer className="mt-auto border-t-2 border-border bg-foreground text-secondary-background">
-      <div aria-hidden="true" className="flex h-[30px] border-b-2 border-secondary-background">
+      <div aria-hidden="true" className="flex h-[15px]  border-secondary-background">
         {Array.from({ length: 10 }, (_, i) => (
           <div
             key={i}
@@ -53,12 +53,12 @@ export function Footer() {
 
           <nav aria-label="Điều hướng chân trang" className="md:col-span-5 lg:col-span-3">
             <h2 className="mb-3 text-xs font-heading tracking-wider text-main uppercase">Điều hướng</h2>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-2">
               {footerLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-block py-0.5 text-sm font-heading text-secondary-background underline-offset-4 hover:underline focus-visible:text-foreground"
+                    className="flex min-h-11 items-center text-sm font-heading text-secondary-background underline-offset-4 hover:underline focus-visible:text-foreground md:min-h-5"
                   >
                     {link.label}
                   </Link>

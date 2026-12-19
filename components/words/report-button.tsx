@@ -55,14 +55,14 @@ export function ReportButton({ wordId }: { wordId: number }) {
         Báo lỗi nghĩa
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Báo lỗi nghĩa</DialogTitle>
             <DialogDescription>Cho quản trị viên biết từ này đang sai hoặc thiếu ở đâu.</DialogDescription>
           </DialogHeader>
 
           {state.message && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" role="alert">
               <AlertDescription>{state.message}</AlertDescription>
             </Alert>
           )}
@@ -73,6 +73,7 @@ export function ReportButton({ wordId }: { wordId: number }) {
               name="category"
               defaultValue="Nghĩa sai"
               aria-describedby="report-category-error"
+              aria-invalid={Boolean(state.errors?.category?.length)}
               className="w-full"
             >
               {REPORT_CATEGORIES.map((category) => (
@@ -83,7 +84,7 @@ export function ReportButton({ wordId }: { wordId: number }) {
           </Field>
           <Field>
             <FieldLabel htmlFor="report-note">Ghi chú (không bắt buộc)</FieldLabel>
-            <Textarea id="report-note" name="note" maxLength={300} aria-describedby="report-note-error" />
+            <Textarea id="report-note" name="note" maxLength={300} aria-describedby="report-note-error" aria-invalid={Boolean(state.errors?.note?.length)} />
             <FieldError id="report-note-error">{state.errors?.note?.[0]}</FieldError>
           </Field>
           <DialogFooter>

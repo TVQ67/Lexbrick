@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { useDebouncedCallback } from "use-debounce";
 import { Button } from "@/components/ui/button";
@@ -12,11 +12,27 @@ import { cn, cleanKeyword, hasVietnamese } from "@/lib/utils";
 
 const wordHref = (keyword: string) => `/word/${encodeURIComponent(keyword)}?from=search`;
 
+function wordFromPath(pathname: string) {
+  const match = pathname.match(/^\/word\/([^/]+)$/);
+  if (!match) return "";
+
+  try {
+    return cleanKeyword(decodeURIComponent(match[1]));
+  } catch {
+    return cleanKeyword(match[1]);
+  }
+}
+
 export function SearchBox({ variant = "sidebar", className }: { variant?: "sidebar" | "hero"; className?: string }) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const listId = useId();
-  const [value, setValue] = useState("");
+  const [searchState, setSearchState] = useState(() => ({ pathname, value: wordFromPath(pathname) }));
+  if (searchState.pathname !== pathname) {
+    setSearchState({ pathname, value: wordFromPath(pathname) });
+  }
+  const value = searchState.value;
   const [items, setItems] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
 
@@ -40,7 +56,7 @@ export function SearchBox({ variant = "sidebar", className }: { variant?: "sideb
   }, 300);
 
   function onChange(text: string) {
-    setValue(text);
+    setSearchState({ pathname, value: text });
     setOpen(true);
 
     if (hasVietnamese(text)) {
@@ -126,7 +142,10 @@ export function SearchBox({ variant = "sidebar", className }: { variant?: "sideb
                   <Link
                     href={wordHref(item)}
                     prefetch={false}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      setSearchState({ pathname, value: item });
+                      setOpen(false);
+                    }}
                     className={cn("block px-4 py-2 text-sm hover:bg-background focus-visible:bg-main", index === active && "bg-main")}
                   >
                     {item}

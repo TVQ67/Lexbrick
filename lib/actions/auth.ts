@@ -46,8 +46,7 @@ export async function authenticate(_prev: State, formData: FormData): Promise<St
     await auth.api.signInEmail({ body: { email, password } });
   } catch (error) {
     if (error instanceof APIError) return { message: "Email hoặc mật khẩu không đúng.", values };
-
-    throw error;
+    return { message: "Không thể đăng nhập lúc này. Kiểm tra kết nối và thử lại.", values };
   }
 
   redirect(safeRedirectPath(formData.get("callbackUrl")));
@@ -81,7 +80,7 @@ export async function register(_prev: State, formData: FormData): Promise<State>
       }
       return { message: "Không thể tạo tài khoản. Vui lòng thử lại.", values };
     }
-    throw error;
+    return { message: "Không thể tạo tài khoản. Kiểm tra kết nối và thử lại.", values };
   }
 
   redirect("/");
@@ -117,7 +116,7 @@ export async function changePassword(_prev: State, formData: FormData): Promise<
   } catch (error) {
     if (error instanceof APIError)
       return { errors: { current: ["Mật khẩu hiện tại không chính xác."] }, message: "Không thể đổi mật khẩu." };
-    throw error;
+    return { message: "Không thể đổi mật khẩu. Kiểm tra kết nối và thử lại." };
   }
 
   return { success: "Đã thay đổi mật khẩu thành công!" };
@@ -152,7 +151,7 @@ export async function resetPassword(token: string, _prev: State, formData: FormD
     await auth.api.resetPassword({ body: { newPassword: parsed.data.password, token } });
   } catch (error) {
     if (error instanceof APIError) return { message: "Liên kết không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới." };
-    throw error;
+    return { message: "Không thể đặt lại mật khẩu. Kiểm tra kết nối và thử lại." };
   }
 
   redirect("/login");

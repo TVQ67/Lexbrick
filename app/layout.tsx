@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import { Space_Grotesk, Space_Mono } from "next/font/google";
 
@@ -36,6 +36,12 @@ export const metadata: Metadata = {
   description: "Lexbrick là từ điển Anh-Việt: tra nghĩa, phiên âm, ví dụ, nghe phát âm, lưu từ và xem lại lịch sử tra cứu.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="vi" className={`${spaceGrotesk.variable} ${spaceMono.variable}`}>
@@ -57,7 +63,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <main
                 id="main-content"
                 tabIndex={-1}
-                className="mx-auto flex min-h-[calc(100dvh-3.75rem)] w-full max-w-[1200px] flex-1 flex-col px-4 py-8 sm:px-6 md:min-h-dvh lg:px-12"
+                className="mx-auto flex min-h-[calc(100dvh-3.75rem)] w-full max-w-[1200px] flex-1 flex-col px-3 py-6 sm:px-6 sm:py-8 md:min-h-dvh lg:px-12"
               >
                 {children}
               </main>

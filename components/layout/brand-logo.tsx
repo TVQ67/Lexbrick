@@ -1,15 +1,15 @@
 import { cn } from "@/lib/utils";
 
-export function BrandLogo({ className, textClassName, dark = false }: { className?: string; textClassName?: string; dark?: boolean }) {
+export function BrandLogo({ className, textClassName}: { className?: string; textClassName?: string; dark?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5 tracking-tight", className)}>
       <svg
         viewBox="0 0 32 32"
 
-        className={cn("size-9 shrink-0", dark && "rounded-base border-2 border-secondary-background bg-main p-0.5")}
+        className={cn("size-9 shrink-0")}
         aria-hidden="true"
       >
-        <rect x="1" y="1" width="30" height="30" rx="7" strokeWidth="2" className="fill-main stroke-border" />
+        <rect x="1" y="1" width="30" height="30" rx="0" strokeWidth="2" className="fill-main stroke-border" />
 
         <path d="M10 7h6v11h7v7H10z" strokeWidth="2" strokeLinejoin="round" className="fill-secondary-background stroke-border" />
 

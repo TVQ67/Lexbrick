@@ -27,10 +27,15 @@ export async function reportWord(wordId: number, formData: FormData): Promise<St
 
   if (!(await findVisibleById(wordId, user.id))) return { message: "Không tìm thấy từ cần báo lỗi." };
 
-  const inserted = await sql`
-    INSERT INTO word_reports (word_id, user_id, category, note)
-    VALUES (${wordId}, ${user.id}, ${parsed.data.category}, ${parsed.data.note})
-    ON CONFLICT (word_id, user_id) WHERE status = 'open' DO NOTHING`;
+  let inserted: { count: number };
+  try {
+    inserted = await sql`
+      INSERT INTO word_reports (word_id, user_id, category, note)
+      VALUES (${wordId}, ${user.id}, ${parsed.data.category}, ${parsed.data.note})
+      ON CONFLICT (word_id, user_id) WHERE status = 'open' DO NOTHING`;
+  } catch {
+    return { message: "Không thể gửi báo lỗi lúc này. Kiểm tra kết nối và thử lại." };
+  }
 
   if (inserted.count === 0) return { message: "Bạn đã báo lỗi từ này và báo lỗi đang chờ xử lý." };
 

@@ -6,7 +6,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-base text-sm font-base ring-offset-white transition-all gap-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-base text-sm font-base ring-offset-white transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] gap-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -23,14 +23,14 @@ const buttonVariants = cva(
           "bg-success text-foreground border-2 border-border shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        xs: "h-8 gap-1.5 px-2.5 text-xs [&_svg]:size-3.5",
-        sm: "h-9 px-3",
-        lg: "h-11 px-8",
-        icon: "size-10",
-        "icon-xs": "size-8 [&_svg]:size-3.5",
-        "icon-sm": "size-9",
-        "icon-lg": "size-11",
+        default: "h-11 px-4 py-2",
+        xs: "h-11 gap-1.5 px-2.5 text-xs [&_svg]:size-3.5",
+        sm: "h-11 px-3",
+        lg: "h-12 px-8",
+        icon: "size-11",
+        "icon-xs": "size-11 [&_svg]:size-4",
+        "icon-sm": "size-11",
+        "icon-lg": "size-12",
       },
     },
     defaultVariants: {

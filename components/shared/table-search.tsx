@@ -23,7 +23,7 @@ export function TableSearch({ placeholder }: { placeholder: string }) {
   }, 300);
 
   return (
-    <div className="relative max-w-md">
+    <div className="relative w-full max-w-md">
       <label htmlFor="query" className="sr-only">
         Tìm kiếm
       </label>

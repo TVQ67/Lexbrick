@@ -17,13 +17,13 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
     <Card className="mx-auto my-auto w-full max-w-md">
       <CardContent>
         <h1 className="text-3xl">Đăng nhập</h1>
-        <p className="mt-2 text-sm text-foreground/70">Đăng nhập để lưu từ, xem lịch sử và thêm từ của riêng bạn.</p>
+        <p className="mt-2 text-sm text-foreground/70 text-pretty">Đăng nhập để lưu từ, xem lịch sử và thêm từ của riêng bạn.</p>
 
-        <form action={formAction} className="mt-6 flex flex-col gap-5">
+        <form action={formAction} noValidate className="mt-6 flex flex-col gap-5">
           <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
           {state.message && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" role="alert">
               <AlertDescription>{state.message}</AlertDescription>
             </Alert>
           )}
@@ -38,6 +38,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
               autoComplete="email"
               defaultValue={state.values?.email ?? ""}
               aria-describedby="email-error"
+              aria-invalid={Boolean(state.errors?.email?.length)}
             />
             <FieldError id="email-error">{state.errors?.email?.[0]}</FieldError>
           </Field>
@@ -51,6 +52,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
               required
               autoComplete="current-password"
               aria-describedby="password-error"
+              aria-invalid={Boolean(state.errors?.password?.length)}
             />
             <FieldError id="password-error">{state.errors?.password?.[0]}</FieldError>
           </Field>

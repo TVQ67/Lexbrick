@@ -43,13 +43,14 @@ export function NavLinks({ isAdmin }: { isAdmin: boolean }) {
         .map((group) => (
           <SidebarGroup key={group.title ?? "main"}>
             {group.title && <SidebarGroupLabel>{group.title}</SidebarGroupLabel>}
-            <SidebarMenu>
+            <SidebarMenu className="gap-2">
               {group.links.map((item) => {
                 const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
                 return (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       isActive={active}
+                      className="h-11 md:h-9"
                       render={<Link href={item.href} aria-current={active ? "page" : undefined} onClick={() => setOpenMobile(false)} />}
                     >
                       <item.icon />

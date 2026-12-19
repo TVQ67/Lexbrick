@@ -17,9 +17,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <CardContent>
         <h1 className="text-3xl">Đặt lại mật khẩu</h1>
 
-        <form action={formAction} className="mt-6 flex flex-col gap-5">
+        <form action={formAction} noValidate className="mt-6 flex flex-col gap-5">
           {state.message && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" role="alert">
               <AlertDescription>{state.message}</AlertDescription>
             </Alert>
           )}
@@ -35,6 +35,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
               maxLength={72}
               autoComplete="new-password"
               aria-describedby="password-error"
+              aria-invalid={Boolean(state.errors?.password?.length)}
             />
             <FieldDescription>Từ 6 ký tự trở lên.</FieldDescription>
             <FieldError id="password-error">{state.errors?.password?.[0]}</FieldError>
@@ -51,6 +52,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
               maxLength={72}
               autoComplete="new-password"
               aria-describedby="confirm-error"
+              aria-invalid={Boolean(state.errors?.confirm?.length)}
             />
             <FieldError id="confirm-error">{state.errors?.confirm?.[0]}</FieldError>
           </Field>

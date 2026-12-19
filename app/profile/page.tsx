@@ -57,19 +57,19 @@ export default async function ProfilePage() {
             </CardContent>
           </Card>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 lg:mt-auto">
             <Link href="/saved" className="block">
-              <Card size="sm" className="h-full bg-main hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
+              <Card size="sm" className="bg-main hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
                 <CardContent>
-                  <p className="text-4xl leading-none font-heading">{stats.saved}</p>
+                  <p className="text-6xl leading-none font-heading">{stats.saved}</p>
                   <p className="mt-1.5 text-sm font-heading">từ đã lưu</p>
                 </CardContent>
               </Card>
             </Link>
             <Link href="/history" className="block">
-              <Card size="sm" className="h-full hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
+              <Card size="sm" className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none">
                 <CardContent>
-                  <p className="text-4xl leading-none font-heading">{stats.searches}</p>
+                  <p className="text-6xl leading-none font-heading">{stats.searches}</p>
                   <p className="mt-1.5 text-sm font-heading">lượt tra cứu</p>
                 </CardContent>
               </Card>

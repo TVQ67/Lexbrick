@@ -11,10 +11,8 @@ async function wikipediaThumbnail(headword: string): Promise<string | null | und
       {
 
         headers: { "User-Agent": "Lexbrick/1.0", Accept: "application/json" },
-
         signal: AbortSignal.timeout(4000),
-
-        cache: "no-store",
+        next: { revalidate: 86400 },
       },
     );
 

@@ -3,13 +3,13 @@
 @import "tw-animate-css";
 
 :root {
-  --border-radius: 5px;
+  --border-radius: 0px;
 
-  --box-shadow-x: 1px;
-  --box-shadow-y: 1px;
+  --box-shadow-x: 0.5px;
+  --box-shadow-y: 0.5px;
 
-  --reverse-box-shadow-x: -1px;
-  --reverse-box-shadow-y: -1px;
+  --reverse-box-shadow-x: 0px;
+  --reverse-box-shadow-y: 0px;
 
   --heading-font-weight: 700;
   --base-font-weight: 500;
@@ -72,7 +72,7 @@
     min-height: 100dvh;
     background-color: var(--background);
     background-image:
-      linear-gradient(to right, rgb(0 0 0 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(0 0 0 / 0.06) 1px, transparent 1px);
+      linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(0 0 0 / 0.06) 1px, transparent 1px);
     background-size: 56px 56px;
     color: var(--foreground);
     font-family: var(--font-sans);
@@ -94,4 +94,33 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  [data-open],
+  [data-closed] {
+    animation: none !important;
+  }
+
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
+
+  button,
+  [role="button"],
+  a,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 120ms !important;
+  }
+
 }

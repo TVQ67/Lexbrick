@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 
 import { notFound } from "next/navigation";
 
-import { Card, CardContent } from "@/components/ui/card";
-
 import { WordForm } from "@/components/words/word-form";
 
 import { updateWord } from "@/lib/actions/words";
@@ -31,21 +29,13 @@ export default async function EditWordPage({ params }: { params: Promise<{ id: s
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl break-words sm:text-4xl">Chỉnh sửa “{word.headword}”</h1>
 
-      <Card>
-        <CardContent>
-          <WordForm
-            action={updateWord.bind(null, word.id)}
-
-            posList={posList}
-
-            initial={form}
-
-            lockHeadword={word.created_by === null}
-
-            submitLabel="Cập nhật từ"
-          />
-        </CardContent>
-      </Card>
+      <WordForm
+        action={updateWord.bind(null, word.id)}
+        posList={posList}
+        initial={form}
+        lockHeadword={word.created_by === null}
+        submitLabel="Cập nhật từ"
+      />
     </div>
   );
 }

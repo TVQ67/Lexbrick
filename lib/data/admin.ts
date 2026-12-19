@@ -5,9 +5,7 @@ import type { DashboardStats } from "@/lib/definitions";
 
 import { getWordOfTheDay } from "./words";
 
-export async function getDashboardStats(): Promise<DashboardStats> {
-  const startDate = "2026-12-11";
-  const endDate= "2026-12-15";
+export async function getDashboardStats(startDate: string, endDate: string): Promise<DashboardStats> {
   const [users, searchesTotal, searchesFound, saved, memberWords, days, topWords, topUsers, recent, todayWord] =
     await Promise.all([
       sql<{ c: number }[]>`

@@ -19,9 +19,9 @@ export function ForgotPasswordForm() {
         <h1 className="text-3xl">Quên mật khẩu</h1>
         <p className="mt-2 text-sm text-foreground/70">Nhập email của tài khoản, chúng tôi sẽ gửi liên kết để đặt lại mật khẩu.</p>
 
-        <form action={formAction} className="mt-6 flex flex-col gap-5">
+        <form action={formAction} noValidate className="mt-6 flex flex-col gap-5">
           {state.success && (
-            <Alert>
+            <Alert role="status">
               <AlertDescription>{state.success}</AlertDescription>
             </Alert>
           )}
@@ -37,6 +37,7 @@ export function ForgotPasswordForm() {
               defaultValue={state.values?.email ?? ""}
 
               aria-describedby="email-error"
+              aria-invalid={Boolean(state.errors?.email?.length)}
             />
             <FieldError id="email-error">{state.errors?.email?.[0]}</FieldError>
           </Field>

@@ -22,9 +22,9 @@ export function RegisterForm() {
         <h1 className="text-3xl">Tạo tài khoản</h1>
         <p className="mt-2 text-sm text-foreground/70">Miễn phí và chỉ mất vài giây.</p>
 
-        <form action={formAction} className="mt-6 flex flex-col gap-5">
+        <form action={formAction} noValidate className="mt-6 flex flex-col gap-5">
           {state.message && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" role="alert">
               <AlertDescription>{state.message}</AlertDescription>
             </Alert>
           )}
@@ -40,6 +40,7 @@ export function RegisterForm() {
               autoComplete="name"
               defaultValue={state.values?.name ?? ""}
               aria-describedby="name-error"
+              aria-invalid={Boolean(state.errors?.name?.length)}
             />
             <FieldDescription>2 đến 50 ký tự.</FieldDescription>
             <FieldError id="name-error">{state.errors?.name?.[0]}</FieldError>
@@ -56,6 +57,7 @@ export function RegisterForm() {
               autoComplete="email"
               defaultValue={state.values?.email ?? ""}
               aria-describedby="email-error"
+              aria-invalid={Boolean(state.errors?.email?.length)}
             />
             <FieldError id="email-error">{state.errors?.email?.[0]}</FieldError>
           </Field>
@@ -71,6 +73,7 @@ export function RegisterForm() {
               maxLength={MAX_PASSWORD_LENGTH}
               autoComplete="new-password"
               aria-describedby="password-error"
+              aria-invalid={Boolean(state.errors?.password?.length)}
             />
             <FieldDescription>Từ {MIN_PASSWORD_LENGTH} ký tự trở lên.</FieldDescription>
             <FieldError id="password-error">{state.errors?.password?.[0]}</FieldError>
@@ -87,6 +90,7 @@ export function RegisterForm() {
               maxLength={MAX_PASSWORD_LENGTH}
               autoComplete="new-password"
               aria-describedby="confirm-error"
+              aria-invalid={Boolean(state.errors?.confirm?.length)}
             />
             <FieldError id="confirm-error">{state.errors?.confirm?.[0]}</FieldError>
           </Field>

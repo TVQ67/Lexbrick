@@ -1,26 +1,53 @@
-import Link from "next/link";
-import { Bookmark, BookOpen, Search, Sun, Users } from "lucide-react";
+import { Bookmark, BookOpen, CalendarDays, Search, Users } from "lucide-react";
 import { FoundMeter } from "@/components/admin/found-meter";
 import { KpiCard } from "@/components/admin/kpi-card";
 import { RankList } from "@/components/admin/rank-list";
 import { RecentSearches } from "@/components/admin/recent-searches";
 import { WeekChart } from "@/components/admin/week-chart";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { DashboardStats } from "@/lib/definitions";
 
-export function AdminDashboard({ stats }: { stats: DashboardStats }) {
+export function AdminDashboard({
+  stats,
+  startDate,
+  endDate,
+  dateError,
+}: {
+  stats: DashboardStats;
+  startDate: string;
+  endDate: string;
+  dateError: string | null;
+}) {
   return (
     <div className="flex flex-col gap-6">
-      {stats.todayWord && (
-        <div>
-          <Link
-            href={`/word/${encodeURIComponent(stats.todayWord)}`}
-            className="inline-flex items-center gap-1.5 rounded-base border-2 border-border bg-main px-3 py-1 text-xs font-heading shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none"
-          >
-            <Sun className="size-4" aria-hidden="true" />
-            Từ của ngày hôm nay: <span>{stats.todayWord}</span>
-          </Link>
+      <form
+        action="/admin"
+        method="get"
+        noValidate
+        className="flex flex-col gap-4 rounded-base border-2 border-border bg-secondary-background p-4 sm:flex-row sm:flex-wrap sm:items-end"
+      >
+        <div className="grid flex-1 gap-4 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor="startDate">Từ ngày</Label>
+            <Input id="startDate" name="startDate" type="date" defaultValue={startDate} max={endDate} required />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="endDate">Đến ngày</Label>
+            <Input id="endDate" name="endDate" type="date" defaultValue={endDate} min={startDate} required />
+          </div>
         </div>
-      )}
+        <Button type="submit">
+          <CalendarDays aria-hidden="true" />
+          Áp dụng
+        </Button>
+        {dateError && (
+          <p id="date-range-error" role="alert" className="text-sm text-danger sm:basis-full">
+            {dateError}
+          </p>
+        )}
+      </form>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard icon={Users} label="Người dùng mới" value={stats.users} note="Đăng ký trong khoảng ngày đã chọn" />

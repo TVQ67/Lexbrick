@@ -30,19 +30,43 @@ export async function AppSidebar() {
 
       <SidebarFooter>
         {user ? (
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-heading">{user.name}</p>
-              <Badge variant={user.role === "admin" ? "default" : "neutral"} className="mt-1">
-                {user.role === "admin" ? "Quản trị viên" : "Thành viên"}
-              </Badge>
-            </div>
+          <div className="pt-3">
+            <div className="flex items-center gap-2 rounded-base border-2 border-border bg-secondary-background p-2 shadow-shadow group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:shadow-none">
+              <Link
+                href="/profile"
+                aria-label={`Hồ sơ của ${user.name}`}
+                title={user.name}
+                className="group min-w-0 flex-1 rounded-base p-1 transition-colors hover:bg-main focus-visible:outline-2 focus-visible:outline-border group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:p-0"
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-lg font-heading group-data-[collapsible=icon]:size-8"
+                  >
+                    {user.name.trim().charAt(0).toUpperCase() || "?"}
+                  </span>
+                  <span className="flex min-w-0 flex-col items-start group-data-[collapsible=icon]:hidden">
+                    <span className="max-w-full truncate text-sm leading-tight font-heading">{user.name}</span>
+                    <Badge variant={user.role === "admin" ? "default" : "neutral"} className="mt-1">
+                      {user.role === "admin" ? "Quản trị viên" : "Thành viên"}
+                    </Badge>
+                  </span>
+                </span>
+              </Link>
 
-            <form action={logout}>
-              <Button type="submit" variant="neutral" size="icon" aria-label="Đăng xuất" title="Đăng xuất">
-                <LogOut />
-              </Button>
-            </form>
+              <form action={logout}>
+                <Button
+                  type="submit"
+                  variant="neutral"
+                  size="icon"
+                  className="size-9 group-data-[collapsible=icon]:size-8"
+                  aria-label="Đăng xuất"
+                  title="Đăng xuất"
+                >
+                  <LogOut />
+                </Button>
+              </form>
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-2">

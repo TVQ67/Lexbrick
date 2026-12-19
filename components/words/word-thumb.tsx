@@ -43,11 +43,12 @@ export function WordThumb({
     <img
       src={src}
       alt={`Hình minh họa cho từ ${headword}`}
-
+      width={panel ? 640 : size === "lg" ? 144 : size === "square" ? 320 : 56}
+      height={panel ? 224 : size === "lg" ? 144 : size === "square" ? 320 : 56}
       loading="lazy"
-
+      decoding="async"
+      referrerPolicy="no-referrer"
       onError={() => setFailedSrc(src)}
-
       className={cn(box, "bg-secondary-background object-cover")}
     />
   );

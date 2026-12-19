@@ -59,7 +59,7 @@ const WordSchema = z.object({
   senses: z
     .array(
       z.object({
-        pos_id: z.string(),
+        pos_id: z.string().min(1, "Mỗi nghĩa cần chọn từ loại."),
         definition_vi: z.string().trim().min(1, "Mỗi nghĩa cần có phần giải nghĩa tiếng Việt.").max(2000, "Giải nghĩa tối đa 2000 ký tự."),
         definition_en: z.string().trim().max(2000, "Giải nghĩa tối đa 2000 ký tự."),
         example_en: z.string().trim().max(500, "Câu ví dụ tối đa 500 ký tự."),
@@ -208,7 +208,7 @@ async function saveWord(wordId: number | null, formData: FormData): Promise<Stat
     if (isUniqueViolation(error)) {
       return { errors: { headword: ["Từ vựng này đã tồn tại trong danh sách từ của bạn."] }, message: "Không thể lưu từ." };
     }
-    throw error;
+    return { message: "Không thể lưu từ lúc này. Kiểm tra kết nối và thử lại." };
   }
 
   revalidatePath("/profile");
